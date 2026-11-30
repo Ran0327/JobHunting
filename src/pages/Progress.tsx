@@ -21,7 +21,7 @@ import { InterviewDrawer } from "../components/InterviewDrawer";
 import { RichText } from "../components/RichText";
 import { jobById, stages, type Application, type Job, type Stage } from "../data";
 import { roundWhen } from "../interview";
-import { useApp } from "../store";
+import { useApplications } from "../applications";
 
 const stageIcon = { 已投递: Send, 笔试: PenLine, 面试: CalendarDays, Offer: BadgeCheck, 未通过: X };
 
@@ -90,7 +90,7 @@ function OfferPick({ label, value, options, onChange }: { label: string; value: 
 }
 
 export function Progress() {
-  const { applications, setStage, markViewed, placeApplication } = useApp();
+  const { applications, setStage, markViewed, placeApplication } = useApplications();
   const [detailId, setDetailId] = useState<string | null>(null);
   const [slots, setSlots] = useState(["", "", ""]);
   const detail = applications.find((item) => item.id === detailId) ?? null;

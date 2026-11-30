@@ -37,5 +37,9 @@ function superdocExportWorker(): Plugin {
 
 export default defineConfig({
   plugins: [superdocExportWorker(), react()],
-  server: { port: 5173, watch: { ignored: ["**/.tmp/**"] } },
+  server: {
+    port: 5173,
+    proxy: { "/api": { target: "http://localhost:8000", changeOrigin: true } },
+    watch: { ignored: ["**/.tmp/**"] },
+  },
 });

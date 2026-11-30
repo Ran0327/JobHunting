@@ -3,6 +3,7 @@ import { CalendarDays, X } from "lucide-react";
 import { jobById, type Application, type Stage } from "../data";
 import { jobFacts, resumeFileName } from "../catalog";
 import { AnchoredPop, DateTimePop, interviewStamp } from "./WhenPicker";
+import { useApplications } from "../applications";
 import { useApp } from "../store";
 
 const EIGHT_HOURS = 8 * 60 * 60 * 1000;
@@ -57,7 +58,8 @@ function StatusPick({ value, onChange, pop }: { value: Status; onChange: (status
 }
 
 export function ApplyDialogs() {
-  const { applications, resumes, profile, pendingJobId, pendingPick, lastChecklistAt, confirmPending, ackChecklist, syncProgress } = useApp();
+  const { applications, syncProgress, createApplication } = useApplications();
+  const { resumes, profile, pendingJobId, pendingPick, lastChecklistAt, clearPending, ackChecklist } = useApp();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [checklistOpen, setChecklistOpen] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, { status: Status; interviewAt: string; interviewTime: string; phase: "date" | "time" | null }>>({});
@@ -97,6 +99,20 @@ export function ApplyDialogs() {
   const pickedDraft = pickedResume?.drafts?.find((item) => item.id === pendingPick?.draftId);
   const pickedName = pendingPick && pickedResume ? resumeFileName(pendingPick.nameStyleId, pickedResume.name, profile) : "";
 
+  async function confirmApplied() {
+    const jobId = pendingJobId;
+    const pick = pendingPick;
+    setConfirmOpen(false);
+    if (!jobId) return;
+    await createApplication({
+      jobId,
+      resumeId: pick?.resumeId,
+      draftId: pick?.draftId,
+      nameStyleId: pick?.nameStyleId,
+    });
+    clearPending();
+  }
+
   function saveChecklist() {
     applications.forEach((item) => {
       const row = drafts[item.id];
@@ -120,14 +136,14 @@ export function ApplyDialogs() {
           <div className="modal glass-read">
             <div className="between">
               <h2 id="apply-confirm-title">是否已经投递？</h2>
-              <button className="icon-btn" type="button" aria-label="关闭" onClick={() => { setConfirmOpen(false); confirmPending(false); }}><X size={16} /></button>
+              <button className="icon-btn" type="button" aria-label="关闭" onClick={() => { setConfirmOpen(false); clearPending(); }}><X size={16} /></button>
             </div>
             <p className="plain mt">{pendingJob.company} · {pendingJob.title}</p>
             <p className="hint mt">信息来源：{jobFacts(pendingJob).source}。第三方平台的状态不会自动回来，所以要你确认这一次。</p>
             {pickedResume ? <p className="plain mt">这次选择的是 {pickedResume.name} · {pickedDraft?.label ?? "版本一"}，文件名「{pickedName}」。</p> : null}
             <div className="detail-actions mt">
-              <button className="btn btn-ghost" type="button" onClick={() => { setConfirmOpen(false); confirmPending(false); }}>否，还没投</button>
-              <button className="btn btn-primary" type="button" onClick={() => { setConfirmOpen(false); confirmPending(true); }}>是，已投递</button>
+              <button className="btn btn-ghost" type="button" onClick={() => { setConfirmOpen(false); clearPending(); }}>否，还没投</button>
+              <button className="btn btn-primary" type="button" onClick={() => { void confirmApplied(); }}>是，已投递</button>
             </div>
           </div>
         </div>

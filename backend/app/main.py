@@ -1,12 +1,16 @@
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from uuid import uuid4
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.api.health import router as health_router
+from app.api.v1.router import api_router
 from app.core.config import get_settings
+from app.core.errors import AppError
 from app.db.session import dispose_engine
 from app.integrations.redis.client import close_redis
 
@@ -45,7 +49,29 @@ if settings.cors_origins:
         allow_headers=["*"],
     )
 
+@app.middleware("http")
+async def request_id_middleware(request: Request, call_next):
+    request_id = request.headers.get("X-Request-ID") or str(uuid4())
+    request.state.request_id = request_id
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = request_id
+    return response
+
+
+@app.exception_handler(AppError)
+async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "code": exc.code,
+            "message": exc.message,
+            "requestId": getattr(request.state, "request_id", ""),
+        },
+    )
+
+
 app.include_router(health_router)
+app.include_router(api_router, prefix=settings.api_prefix)
 
 
 @app.get("/", include_in_schema=False)

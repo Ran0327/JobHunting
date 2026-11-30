@@ -31,7 +31,7 @@ services:
   migrate:
     build:
       context: ./backend
-    command: ["alembic", "upgrade", "head"]
+    command: ["sh", "-c", "alembic upgrade head && python -m app.db.seed"]
     environment:
       DATABASE_URL: postgresql+asyncpg://jobhunting:${POSTGRES_PASSWORD:-jobhunting_dev}@db:5432/jobhunting
       ENVIRONMENT: ${ENVIRONMENT:-development}
@@ -56,6 +56,11 @@ services:
       UPLOAD_DIR: /data/uploads
       STORAGE_BACKEND: local
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-1024}
     env_file:
       - path: .env
         required: false

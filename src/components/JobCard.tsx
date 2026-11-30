@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import { Building2, ExternalLink, Send, Star } from "lucide-react";
 import { jobFacts } from "../catalog";
 import { matchScore, type Job } from "../data";
-import { useApp } from "../store";
+import { useApplications } from "../applications";
+import { useFavorites } from "../favorites";
 
 function metaLine(text: string) {
   const parts = text.split(/(?<=，)|(?<=,)/).filter(Boolean);
@@ -21,10 +22,11 @@ function tone(label: string) {
 }
 
 export function JobCard({ job, showApply = true, onApply }: { job: Job; showApply?: boolean; onApply?: (job: Job) => void }) {
-  const { favorites, applications, toggleFavorite } = useApp();
+  const { applications } = useApplications();
+  const { isFavorite, toggleFavorite } = useFavorites();
   const facts = jobFacts(job);
   const record = showApply ? applications.find((item) => item.jobId === job.id) : undefined;
-  const saved = favorites.includes(job.id);
+  const saved = isFavorite(job.id);
 
   return (
     <article className="job-card glass-read">
@@ -42,7 +44,7 @@ export function JobCard({ job, showApply = true, onApply }: { job: Job; showAppl
         <p className="hint">{job.riskText}</p>
       </div>
       <div className="job-actions">
-        <button className={`star-quiet${saved ? " on" : ""}`} type="button" aria-label={saved ? "取消收藏" : "收藏"} onClick={() => toggleFavorite(job.id)}>
+        <button className={`star-quiet${saved ? " on" : ""}`} type="button" aria-label={saved ? "取消收藏" : "收藏"} onClick={() => { void toggleFavorite(job.id); }}>
           <Star size={16} fill={saved ? "currentColor" : "none"} />
         </button>
         {showApply ? (

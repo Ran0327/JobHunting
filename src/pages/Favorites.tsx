@@ -5,21 +5,23 @@ import { JobCard } from "../components/JobCard";
 import { browseJobs, emptyJobFilters, JobFilterBar, type JobFilters } from "../components/JobFilterBar";
 import { savedPosts, savedShares, saveIdsForShare } from "../community";
 import { jobById } from "../data";
+import { useFavorites } from "../favorites";
 import { useApp } from "../store";
 
 type Tab = "职位" | "简历" | "帖子";
 
 export function Favorites() {
-  const { favorites, resumes, shares, shareSaves, posts, postSaves, removeShareSaves, togglePostSave } = useApp();
+  const { resumes, shares, shareSaves, posts, postSaves, removeShareSaves, togglePostSave } = useApp();
+  const { jobIds } = useFavorites();
   const [tab, setTab] = useState<Tab>("职位");
   const [filters, setFilters] = useState<JobFilters>(emptyJobFilters);
   const [group, setGroup] = useState("全部");
   const [sub, setSub] = useState("全部");
   const [leaf, setLeaf] = useState("全部");
-  const savedJobs = useMemo(() => favorites.flatMap((id) => {
+  const savedJobs = useMemo(() => jobIds.flatMap((id) => {
     const job = jobById(id);
     return job ? [job] : [];
-  }), [favorites]);
+  }), [jobIds]);
   const visibleJobs = useMemo(
     () => browseJobs(savedJobs, { group, sub, leaf }, filters),
     [savedJobs, group, sub, leaf, filters],

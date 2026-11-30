@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { BadgeCheck, Briefcase, CalendarClock, Eye, ListChecks, Sparkles } from "lucide-react";
 import { Highlight } from "../components/RichText";
 import { jobs, matchScore, stages, type Stage } from "../data";
+import { useApplications } from "../applications";
 import { useApp } from "../store";
 import { buildTodayTasks, summarizeTasks } from "../todayTasks";
 
@@ -28,7 +29,8 @@ function Ring({ value }: { value: number }) {
 }
 
 export function Dashboard() {
-  const { applications, profile, reopenChecklist } = useApp();
+  const { applications } = useApplications();
+  const { profile, reopenChecklist } = useApp();
   const todayTasks = buildTodayTasks(applications.length);
   const taskSummary = summarizeTasks(todayTasks);
   const counts = Object.fromEntries(stages.map((stage) => [stage, applications.filter((item) => item.stage === stage).length])) as Record<Stage, number>;

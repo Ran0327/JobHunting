@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { DateTimePop, interviewStamp } from "./WhenPicker";
 import { jobById, type Application, type InterviewMode, type InterviewRound, type InterviewRoundResult, type InterviewRoundStatus } from "../data";
 import { createRound, roundName, roundWhen } from "../interview";
-import { useApp } from "../store";
+import { useApplications } from "../applications";
 
 const statuses: InterviewRoundStatus[] = ["待安排", "已安排", "已完成"];
 const results: InterviewRoundResult[] = ["待反馈", "通过", "未通过"];
@@ -126,7 +126,7 @@ function RoundEditor({
 }
 
 export function InterviewDrawer({ item, onClose }: { item: Application; onClose: () => void }) {
-  const { saveInterviewRound, removeInterviewRound, moveInterviewRound } = useApp();
+  const { saveInterviewRound, removeInterviewRound, moveInterviewRound } = useApplications();
   const job = jobById(item.jobId);
   const rounds = [...(item.rounds ?? [])].sort((a, b) => a.order - b.order);
   const [draft, setDraft] = useState<(InterviewRound & { fresh?: boolean }) | null>(null);

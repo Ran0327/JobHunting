@@ -2,7 +2,7 @@
 
 - 文档状态：设计确认稿
 - 适用范围：后端第一阶段
-- 架构约束：API / Service / Repository 三层，严格模式 B
+- 架构约束：API / Service / Repository 三层架构
 - 数据库：PostgreSQL
 - 会话：HttpOnly Cookie + Redis
 - 文件：统一 `fileId`，第一版存 Docker 卷，可切换 MinIO
@@ -676,7 +676,7 @@ job_group, job_sub, job_leaf
 
 ---
 
-## 7. 模式 B 分层落位
+## 7. 三层架构落位
 
 ### 7.1 分层职责
 

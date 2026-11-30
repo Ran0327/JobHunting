@@ -6,13 +6,17 @@ import { Highlight, RichText } from "../components/RichText";
 import { jobFacts } from "../catalog";
 import { jobById, matchScore, type Job } from "../data";
 import { jobPostings } from "../postings";
+import { useApplications } from "../applications";
+import { useFavorites } from "../favorites";
 import { useApp } from "../store";
 
 export function JobDetail() {
   const { id = "" } = useParams();
   const job = jobById(id);
   const navigate = useNavigate();
-  const { favorites, applications, profile, toggleFavorite, addDirectedResume, notify, deepJobs, agreeDeep } = useApp();
+  const { profile, addDirectedResume, notify, deepJobs, agreeDeep } = useApp();
+  const { applications } = useApplications();
+  const { isFavorite, toggleFavorite } = useFavorites();
   const [open, setOpen] = useState(false);
   const [picking, setPicking] = useState(false);
   const record = applications.find((item) => item.jobId === id);
@@ -65,8 +69,8 @@ export function JobDetail() {
             </div>
           </div>
           <div className="detail-actions">
-            <button className={`icon-btn${favorites.includes(job.id) ? " on" : ""}`} type="button" aria-label="收藏" onClick={() => toggleFavorite(job.id)}>
-              <Star size={16} fill={favorites.includes(job.id) ? "currentColor" : "none"} />
+            <button className={`icon-btn${isFavorite(job.id) ? " on" : ""}`} type="button" aria-label="收藏" onClick={() => { void toggleFavorite(job.id); }}>
+              <Star size={16} fill={isFavorite(job.id) ? "currentColor" : "none"} />
             </button>
             <button className="quiet" type="button" onClick={() => setOpen(true)}>预填网申</button>
             <button className="quiet" type="button" onClick={() => { addDirectedResume(job); navigate("/resumes"); }}>生成定向简历</button>

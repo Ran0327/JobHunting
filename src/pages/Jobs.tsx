@@ -5,10 +5,10 @@ import { JobCard } from "../components/JobCard";
 import { browseJobs, emptyJobFilters, JobFilterBar, type JobFilters } from "../components/JobFilterBar";
 import { jobFacts } from "../catalog";
 import { jobs, type Job } from "../data";
-import { useApp } from "../store";
+import { useApplications } from "../applications";
 
 export function Jobs() {
-  const { applications } = useApp();
+  const { applications } = useApplications();
   const [params] = useSearchParams();
   const [segment, setSegment] = useState<"岗位" | "投递记录">("岗位");
   const [filters, setFilters] = useState<JobFilters>({ ...emptyJobFilters, q: params.get("q") ?? "" });

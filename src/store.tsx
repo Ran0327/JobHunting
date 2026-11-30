@@ -326,6 +326,7 @@ type Store = Persisted & {
   toggleFavorite: (jobId: string) => void;
   markPending: (jobId: string, pick: { resumeId: string; draftId: string; nameStyleId: string }) => void;
   confirmPending: (yes: boolean) => void;
+  clearPending: () => void;
   ackChecklist: () => void;
   reopenChecklist: () => void;
   syncProgress: (id: string, patch: ProgressPatch) => void;
@@ -455,6 +456,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }));
       },
       markPending: (jobId, pick) => setState((prev) => ({ ...prev, pendingJobId: jobId, pendingPick: pick })),
+      clearPending: () => setState((prev) => ({ ...prev, pendingJobId: null, pendingPick: null })),
       confirmPending: (yes) => {
         const jobId = state.pendingJobId;
         if (!yes || !jobId) {

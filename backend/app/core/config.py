@@ -1,9 +1,9 @@
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     )
     redis_url: str = "redis://localhost:6379/0"
 
-    cors_origins: list[str] = Field(default_factory=list)
+    cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
 
     session_cookie_name: str = "jh_session"
     session_cookie_secure: bool = False
@@ -34,6 +34,13 @@ class Settings(BaseSettings):
     upload_dir: Path = Path("/data/uploads")
     storage_backend: Literal["local", "minio"] = "local"
     max_upload_bytes: int = 15 * 1024 * 1024
+
+    llm_provider: Literal["mock", "openai_compatible"] = "mock"
+    llm_base_url: str = "https://api.openai.com/v1"
+    llm_api_key: str = ""
+    llm_model: str = "gpt-4o-mini"
+    llm_timeout_seconds: float = 60
+    llm_max_tokens: int = 1024
 
     log_level: str = "INFO"
 

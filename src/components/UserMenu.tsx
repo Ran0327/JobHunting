@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Bell, Bookmark, FileText, MoreHorizontal, UserRound } from "lucide-react";
+import { Bell, Bookmark, CloudUpload, FileText, LogOut, MoreHorizontal, UserRound } from "lucide-react";
+import { migrateLocalState } from "../api/legacy";
+import { useAuth } from "../auth";
 import { useApp } from "../store";
 
 const items = [
@@ -11,7 +13,9 @@ const items = [
 ];
 
 export function UserMenu() {
-  const { profile, leaveGuard } = useApp();
+  const { profile, leaveGuard, notify } = useApp();
+  const { user, logout } = useAuth();
+  const [syncing, setSyncing] = useState(false);
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const name = profile.name.trim() || "未填写姓名";
@@ -40,6 +44,33 @@ export function UserMenu() {
     };
   }, [open]);
 
+  async function syncLocal() {
+    if (!user || syncing) return;
+    setSyncing(true);
+    try {
+      const result = await migrateLocalState(user.id);
+      notify(result.message);
+      if (result.imported) setOpen(false);
+    } catch {
+      notify("??????????????");
+    } finally {
+      setSyncing(false);
+    }
+  }
+
+  async function signOut() {
+    setOpen(false);
+    const run = async () => {
+      await logout();
+      navigate("/login", { replace: true });
+    };
+    if (leaveGuard) {
+      leaveGuard(() => { void run(); });
+      return;
+    }
+    await run();
+  }
+
   return (
     <div className="user-menu" data-user-menu>
       <button className="user-menu-trigger" type="button" aria-label="个人菜单" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
@@ -48,6 +79,9 @@ export function UserMenu() {
       </button>
       {open ? (
         <div className="user-menu-pop" role="menu">
+          <button className="user-menu-action" type="button" role="menuitem" onClick={() => { void syncLocal(); }} disabled={syncing}>
+            <CloudUpload size={16} /> {syncing ? "????" : "??????"}
+          </button>
           {items.map((item) => {
             const Icon = item.icon;
             return (
@@ -56,6 +90,9 @@ export function UserMenu() {
               </Link>
             );
           })}
+          <button className="user-menu-signout" type="button" role="menuitem" onClick={() => { void signOut(); }}>
+            <LogOut size={16} /> ????
+          </button>
         </div>
       ) : null}
     </div>
