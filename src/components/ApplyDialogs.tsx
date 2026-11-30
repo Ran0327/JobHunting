@@ -4,6 +4,7 @@ import { jobById, type Application, type Stage } from "../data";
 import { jobFacts, resumeFileName } from "../catalog";
 import { AnchoredPop, DateTimePop, interviewStamp } from "./WhenPicker";
 import { useApplications } from "../applications";
+import { useResumes } from "../resumes";
 import { useApp } from "../store";
 
 const EIGHT_HOURS = 8 * 60 * 60 * 1000;
@@ -59,7 +60,8 @@ function StatusPick({ value, onChange, pop }: { value: Status; onChange: (status
 
 export function ApplyDialogs() {
   const { applications, syncProgress, createApplication } = useApplications();
-  const { resumes, profile, pendingJobId, pendingPick, lastChecklistAt, clearPending, ackChecklist } = useApp();
+  const { resumes } = useResumes();
+  const { profile, pendingJobId, pendingPick, lastChecklistAt, clearPending, ackChecklist } = useApp();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [checklistOpen, setChecklistOpen] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, { status: Status; interviewAt: string; interviewTime: string; phase: "date" | "time" | null }>>({});

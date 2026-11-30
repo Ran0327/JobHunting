@@ -91,6 +91,7 @@ export type ResumeDraft = {
   summary: string;
   sections: ResumeSection[];
   body?: string;
+  documentFileId?: string;
 };
 
 export type ResumeVersion = {

@@ -3,13 +3,15 @@ import { Link, useNavigate } from "react-router-dom";
 import { FileText } from "lucide-react";
 import { DeleteConfirm, PostDialog } from "../components/PostDialog";
 import { resumeOfShare } from "../community";
-import { useApp } from "../store";
+import { useCommunity } from "../communityStore";
+import { useResumes } from "../resumes";
 
 type Tab = "简历" | "帖子";
 
 export function Mine() {
   const navigate = useNavigate();
-  const { resumes, shares, posts, updatePost, deletePost, setResume } = useApp();
+  const { resumes, setResume } = useResumes();
+  const { shares, posts, updatePost, deletePost } = useCommunity();
   const [tab, setTab] = useState<Tab>("简历");
   const [editId, setEditId] = useState<string | null>(null);
   const [dropId, setDropId] = useState<string | null>(null);

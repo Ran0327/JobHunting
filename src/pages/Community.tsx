@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowRight, BadgeCheck, Bookmark, MessageSquare, ThumbsUp } from "lucide-react";
 import { DeleteConfirm, PostDialog } from "../components/PostDialog";
-import { createdAt, resumeOfShare } from "../community";
+import { resumeOfShare } from "../community";
+import { useCommunity } from "../communityStore";
+import { useResumes } from "../resumes";
 import { jobs } from "../data";
 import { useApp } from "../store";
 
@@ -36,6 +38,7 @@ type FeedCard = {
   at: string;
   tags: string[];
   meta: string;
+  createdAt: string;
 };
 
 export function Community() {
@@ -43,12 +46,14 @@ export function Community() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const noticesPage = pathname === "/community/notices";
+  const { profile } = useApp();
+  const { resumes, setResume } = useResumes();
   const {
-    profile, resumes, shares, shareLikes, shareSaves, shareComments,
+    shares, shareLikes, shareSaves, shareComments,
     posts, postLikes, postSaves, postComments,
-    toggleShareLike, toggleShareSave, addShareComment, setResume,
+    toggleShareLike, toggleShareSave, addShareComment,
     publishPost, updatePost, deletePost, togglePostLike, togglePostSave, addPostComment,
-  } = useApp();
+  } = useCommunity();
   const [draft, setDraft] = useState("");
   const [chooser, setChooser] = useState(false);
   const [composer, setComposer] = useState(false);
@@ -75,6 +80,7 @@ export function Community() {
       at: item.at,
       tags: tagsOf(resume?.target).length ? tagsOf(resume?.target) : ["简历分享"],
       meta: resume?.target || profile.cohort,
+      createdAt: item.createdAt ?? "",
     };
   });
   const postCards: FeedCard[] = posts.map((item) => ({
@@ -86,8 +92,9 @@ export function Community() {
     at: item.updatedAt ? `${item.at} · 编辑于${item.updatedAt}` : item.at,
     tags: [item.category],
     meta: "帖子",
+    createdAt: item.createdAt ?? "",
   }));
-  let cards = [...shareCards, ...postCards].sort((a, b) => createdAt(b.id) - createdAt(a.id));
+  let cards = [...shareCards, ...postCards].sort((a, b) => Date.parse(b.createdAt || "0") - Date.parse(a.createdAt || "0"));
 
   function pieceTitle(saveId: string) {
     if (saveId.startsWith("resume:")) return resumes.find((item) => item.id === saveId.slice(7))?.name || "这份简历";
@@ -119,13 +126,13 @@ export function Community() {
     ...jobs.slice(0, 2).map((item) => ({ title: item.title, meta: item.company.split("·")[0].trim() })),
   ].slice(0, 5);
 
-  const postDetail = id?.startsWith("p-") ? posts.find((item) => item.id === id) : undefined;
-  const shareDetail = id && !id.startsWith("r-") && !id.startsWith("p-") ? shares.find((item) => item.id === id) : undefined;
+  const postDetail = id ? posts.find((item) => item.id === id) : undefined;
+  const shareDetail = id ? shares.find((item) => item.id === id) : undefined;
   const resumeDetail = id?.startsWith("r-") ? resumes.find((item) => item.id === id.slice(2)) : undefined;
   const detailMissing = Boolean(id) && !noticesPage && !shareDetail && !resumeDetail && !postDetail;
   const linkedResume = shareDetail ? resumeOfShare(resumes, shareDetail) : resumeDetail;
   const detailTitle = postDetail?.title ?? shareDetail?.title ?? resumeDetail?.name ?? "";
-  const detailBody = postDetail?.body ?? (shareDetail?.draftId ? shareDetail.excerpt : linkedResume ? linkedResume.sections.map((section) => `${section.title}\n${section.after}`).join("\n\n") : shareDetail?.excerpt ?? "");
+  const detailBody = postDetail?.body ?? shareDetail?.body ?? (linkedResume ? linkedResume.sections.map((section) => `${section.title}\n${section.after}`).join("\n\n") : shareDetail?.excerpt ?? "");
   const detailSaveId = shareDetail ? shareDetail.id : resumeDetail ? `resume:${resumeDetail.id}` : "";
   const detailComments = postDetail
     ? postComments.filter((item) => item.postId === postDetail.id)

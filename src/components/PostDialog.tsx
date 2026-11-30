@@ -14,7 +14,7 @@ export function PostDialog({
   submitLabel: string;
   initial?: PostDraft;
   onClose: () => void;
-  onSubmit: (value: PostDraft) => boolean;
+  onSubmit: (value: PostDraft) => boolean | Promise<boolean>;
 }) {
   const [title, setTitle] = useState(initial?.title ?? "");
   const [category, setCategory] = useState<PostCategory | "">(initial?.category ?? "");
@@ -33,7 +33,12 @@ export function PostDialog({
             setError(message || "请选择帖子分类");
             return;
           }
-          if (onSubmit({ title: title.trim(), category, body: body.trim() })) onClose();
+          const result = onSubmit({ title: title.trim(), category, body: body.trim() });
+          if (typeof result === "boolean") {
+            if (result) onClose();
+          } else {
+            void result.then((ok) => { if (ok) onClose(); });
+          }
         }}
       >
         <h2>{heading}</h2>

@@ -8,13 +8,15 @@ import { jobById, matchScore, type Job } from "../data";
 import { jobPostings } from "../postings";
 import { useApplications } from "../applications";
 import { useFavorites } from "../favorites";
+import { useResumes } from "../resumes";
 import { useApp } from "../store";
 
 export function JobDetail() {
   const { id = "" } = useParams();
   const job = jobById(id);
   const navigate = useNavigate();
-  const { profile, addDirectedResume, notify, deepJobs, agreeDeep } = useApp();
+  const { profile, notify, deepJobs, agreeDeep } = useApp();
+  const { createResume } = useResumes();
   const { applications } = useApplications();
   const { isFavorite, toggleFavorite } = useFavorites();
   const [open, setOpen] = useState(false);
@@ -73,7 +75,7 @@ export function JobDetail() {
               <Star size={16} fill={isFavorite(job.id) ? "currentColor" : "none"} />
             </button>
             <button className="quiet" type="button" onClick={() => setOpen(true)}>预填网申</button>
-            <button className="quiet" type="button" onClick={() => { addDirectedResume(job); navigate("/resumes"); }}>生成定向简历</button>
+            <button className="quiet" type="button" onClick={() => { void createResume(`${job.company.split("·")[0]} · ${job.title}`, job.title); navigate("/resumes"); }}>生成定向简历</button>
             <button className={`plane-mark tip${record ? " sent" : ""}`} type="button" data-tip="投递简历" aria-label="投递简历" onClick={() => { if (record) { window.open(jobFacts(job).sourceUrl, "_blank", "noopener,noreferrer"); return; } setPicking(true); }}><Send size={16} /></button>
           </div>
         </div>

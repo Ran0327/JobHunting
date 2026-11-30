@@ -3,6 +3,8 @@ import { AuthProvider, RequireAuth } from "./auth";
 import { Shell } from "./components/Shell";
 import { FavoritesProvider } from "./favorites";
 import { ApplicationsProvider } from "./applications";
+import { ResumesProvider } from "./resumes";
+import { CommunityProvider } from "./communityStore";
 import { Login } from "./pages/Login";
 import { Assistant } from "./pages/Assistant";
 import { Community } from "./pages/Community";
@@ -23,7 +25,9 @@ export function App() {
       <AppProvider>
         <FavoritesProvider>
           <ApplicationsProvider>
-            <BrowserRouter>
+            <ResumesProvider>
+              <CommunityProvider>
+                <BrowserRouter>
             <Routes>
               <Route path="login" element={<Login />} />
               <Route
@@ -49,7 +53,9 @@ export function App() {
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Route>
             </Routes>
-            </BrowserRouter>
+                </BrowserRouter>
+              </CommunityProvider>
+            </ResumesProvider>
           </ApplicationsProvider>
         </FavoritesProvider>
       </AppProvider>

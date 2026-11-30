@@ -16,6 +16,7 @@ class CommunityItemOut(BaseModel):
     snapshotTarget: str | None
     snapshotBody: str | None
     resumeId: UUID | None
+    resumeDraftId: UUID | None
     authorName: str
     authorAvatarFileId: UUID | None
     likeCount: int
@@ -38,6 +39,7 @@ class CommunityItemOut(BaseModel):
             snapshotTarget=item.snapshot_target,
             snapshotBody=item.snapshot_body,
             resumeId=item.resume_id,
+            resumeDraftId=item.resume_draft_id,
             authorName=view.author_name,
             authorAvatarFileId=view.author_avatar_file_id,
             likeCount=view.like_count,

@@ -3,16 +3,15 @@ import { Link } from "react-router-dom";
 import { Bookmark } from "lucide-react";
 import { JobCard } from "../components/JobCard";
 import { browseJobs, emptyJobFilters, JobFilterBar, type JobFilters } from "../components/JobFilterBar";
-import { savedPosts, savedShares, saveIdsForShare } from "../community";
 import { jobById } from "../data";
+import { useCommunity } from "../communityStore";
 import { useFavorites } from "../favorites";
-import { useApp } from "../store";
 
 type Tab = "职位" | "简历" | "帖子";
 
 export function Favorites() {
-  const { resumes, shares, shareSaves, posts, postSaves, removeShareSaves, togglePostSave } = useApp();
   const { jobIds } = useFavorites();
+  const { shares, shareSaves, posts, postSaves, removeShareSaves, togglePostSave } = useCommunity();
   const [tab, setTab] = useState<Tab>("职位");
   const [filters, setFilters] = useState<JobFilters>(emptyJobFilters);
   const [group, setGroup] = useState("全部");
@@ -26,8 +25,8 @@ export function Favorites() {
     () => browseJobs(savedJobs, { group, sub, leaf }, filters),
     [savedJobs, group, sub, leaf, filters],
   );
-  const savedResumeList = savedShares(shares, resumes, shareSaves);
-  const savedPostList = savedPosts(posts, postSaves);
+  const savedResumeList = shares.filter((item) => shareSaves.includes(item.id));
+  const savedPostList = posts.filter((item) => postSaves.includes(item.id));
   const counts = { 职位: savedJobs.length, 简历: savedResumeList.length, 帖子: savedPostList.length };
 
   return (
@@ -70,7 +69,7 @@ export function Favorites() {
                   <h3><Link to={`/community/${item.id}`}>{item.title}</Link></h3>
                   <p className="hint">{item.at}</p>
                 </div>
-                <button className="pill ghost" type="button" onClick={() => removeShareSaves(saveIdsForShare(item, resumes, shareSaves))}>取消收藏</button>
+                <button className="pill ghost" type="button" onClick={() => removeShareSaves([item.id])}>取消收藏</button>
               </article>
             ))}
           </div>

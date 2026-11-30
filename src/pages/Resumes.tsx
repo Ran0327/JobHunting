@@ -3,15 +3,15 @@ import { useNavigate } from "react-router-dom";
 import { ChevronDown, Download, FileText, Plus, Save, Share2, Trash2, Upload, X } from "lucide-react";
 import { Highlight } from "../components/RichText";
 import type { ResumeWordHandle } from "../components/ResumeWordEditor";
-import { createId } from "../ids";
 import { readUpload } from "../readFile";
-import { deleteDraftDoc, loadDraftDoc, saveDraftDoc } from "../resumeDocs";
 import { reviewResume } from "../resumeReview";
 import { draftToDocx } from "../sectionsDoc";
 import { draftLabel } from "../stamp";
+import { downloadDocx, uploadDocx } from "../api/resumes";
+import { useResumes } from "../resumes";
 import { useApp } from "../store";
 import { directionLeaves, matchDirections } from "../taxonomy";
-import type { ResumeDraft } from "../data";
+import type { ResumeDraft, ResumeVersion } from "../data";
 
 const MAX_IMPORT_BYTES = 15 * 1024 * 1024;
 
@@ -55,9 +55,11 @@ function DraftMenu({ drafts, value, onChange, onCreate }: { drafts: { id: string
 type PendingNav = { kind: "draft" | "resume" | "new" | "leave"; id?: string; run?: () => void };
 
 export function Resumes() {
-  const { resumes, currentResumeId, currentDraftId, setResume, setDraft, updateResume, createResume, deleteDraft, addDraft, saveDraft, shareResume, notify, setLeaveGuard } = useApp();
+  const { resumes, currentResumeId, currentDraftId, setResume, setDraft, updateResume, createResume, deleteDraft, addDraft, importDraft, saveDraft, shareResume } = useResumes();
+  const { notify, setLeaveGuard } = useApp();
   const navigate = useNavigate();
-  const current = resumes.find((item) => item.id === currentResumeId) ?? resumes[0];
+  const emptyResume: ResumeVersion = { id: "", name: "", target: "", blurb: "", summary: "", sections: [], tasks: [], drafts: [] };
+  const current = resumes.find((item) => item.id === currentResumeId) ?? resumes[0] ?? emptyResume;
   const drafts = current.drafts ?? [];
   const activeDraft = drafts.find((item) => item.id === currentDraftId);
   const wordRef = useRef<ResumeWordHandle>(null);
@@ -93,7 +95,7 @@ export function Resumes() {
     const draft = activeDraft;
     void (async () => {
       try {
-        const stored = await loadDraftDoc(current.id, draft.id);
+        const stored = draft.documentFileId ? await downloadDocx(draft.documentFileId) : null;
         const blob = stored ?? await draftToDocx(current.name, draft);
         if (!stop) {
           setDoc(blob);
@@ -155,8 +157,9 @@ export function Resumes() {
     try {
       const blob = await wordRef.current.exportDocx();
       const text = await wordRef.current.plainText();
-      await saveDraftDoc(current.id, activeDraft.id, blob);
-      saveDraft(text);
+      const uploaded = await uploadDocx(blob, `${current.name || "resume"}.docx`);
+      const ok = await saveDraft(text, uploaded.fileId);
+      if (!ok) return false;
       setDirty(false);
       return true;
     } catch {
@@ -175,8 +178,8 @@ export function Resumes() {
       if (!saved) return;
     }
     const text = await wordRef.current?.plainText() ?? activeDraft.body ?? activeDraft.sections.map((section) => `${section.title}\n${section.after}`).join("\n\n");
-    shareResume(text, activeDraft.id);
-    navigate("/community");
+    const ok = await shareResume(text, activeDraft.id);
+    if (ok) navigate("/community");
   }
 
   function requestNav(next: PendingNav, run: () => void) {
@@ -215,20 +218,19 @@ export function Resumes() {
   }
 
   async function createVersion(fromEditor = true) {
-    const id = createId("d");
     try {
       if (fromEditor && activeDraft && wordRef.current) {
         const blob = await wordRef.current.exportDocx();
-        await saveDraftDoc(current.id, id, blob);
-      } else if (activeDraft) {
-        const stored = await loadDraftDoc(current.id, activeDraft.id);
-        if (stored) await saveDraftDoc(current.id, id, stored);
+        const text = await wordRef.current.plainText();
+        const uploaded = await uploadDocx(blob, `${current.name || "resume"}.docx`);
+        await addDraft({ fileId: uploaded.fileId, body: text });
+      } else {
+        await addDraft();
       }
     } catch {
       notify("没能复制当前版本");
       return;
     }
-    addDraft(id);
     setDirty(false);
   }
 
@@ -251,11 +253,9 @@ export function Resumes() {
       } catch {
         text = "";
       }
-      const id = createId("d");
-      await saveDraftDoc(current.id, id, blob);
-      addDraft(id, { label: "导入 Word", body: text, sections: [] });
+      const uploaded = await uploadDocx(blob, file.name);
+      await importDraft(uploaded.fileId, text);
       setDirty(false);
-      notify("已导入为新的简历版本，原版本未改动");
     } catch {
       notify("这份 Word 没能导入，请检查文件是否完整");
     } finally {
@@ -299,17 +299,12 @@ export function Resumes() {
     deleting.current = true;
     const draftId = activeDraft.id;
     try {
-      if (!deleteDraft(draftId)) {
+      if (!(await deleteDraft(draftId))) {
         setConfirmOpen(false);
         return;
       }
       setDirty(false);
       setConfirmOpen(false);
-      try {
-        await deleteDraftDoc(current.id, draftId);
-      } catch {
-        notify("版本已从列表删除，但 Word 文件清理失败");
-      }
     } finally {
       deleting.current = false;
     }
@@ -317,7 +312,7 @@ export function Resumes() {
 
   function pickDirection(name: string) {
     if (!directionLeaves().includes(name)) return;
-    createResume(name);
+    void createResume(name);
     setCreating(false);
     setQuery("");
   }
@@ -359,7 +354,7 @@ export function Resumes() {
       <article className="resume-paper">
         <div className="section-title resume-doc-head">
           <div className="resume-doc-title">
-            <input className="name-input" value={current.name} aria-label="简历名称" title="点击修改简历名称" onChange={(event) => updateResume(current.id, { name: event.target.value, target: event.target.value })} />
+            <input className="name-input" value={current.name} aria-label="简历名称" title="点击修改简历名称" disabled={!current.id} onChange={(event) => updateResume(current.id, { name: event.target.value, target: event.target.value })} />
           </div>
           <div className="text-row resume-doc-tools">
             <DraftMenu

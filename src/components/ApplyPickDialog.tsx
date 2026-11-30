@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Check, FileText, GraduationCap, Layers, Send, Sparkles, User, X } from "lucide-react";
 import { jobFacts, nameStyles, resumeFileName } from "../catalog";
 import type { Job } from "../data";
+import { useResumes } from "../resumes";
 import { useApp } from "../store";
 
 function styleIcon(id: string) {
@@ -12,7 +13,8 @@ function styleIcon(id: string) {
 }
 
 export function ApplyPickDialog({ job, onClose }: { job: Job; onClose: () => void }) {
-  const { resumes, currentResumeId, currentDraftId, nameStyleId, markPending, profile } = useApp();
+  const { resumes, currentResumeId, currentDraftId } = useResumes();
+  const { nameStyleId, markPending, profile } = useApp();
   const [resumeId, setResumeId] = useState(currentResumeId);
   const [draftId, setDraftId] = useState(currentDraftId);
   const [styleId, setStyleId] = useState(nameStyleId);

@@ -27,11 +27,11 @@ const moduleNames = ["个人信息", "专业技能", "工作经历", "教育背�
 
 export type ChatMessage = { id: string; role: "user" | "assistant"; text: string; image?: string };
 export type ChatThread = { id: string; title: string; messages: ChatMessage[] };
-export type SharePost = { id: string; title: string; excerpt: string; at: string; draftId?: string };
+export type SharePost = { id: string; title: string; excerpt: string; body?: string; at: string; draftId?: string; createdAt?: string };
 export type ShareComment = { id: string; postId: string; text: string; at: string };
 export const postCategories = ["求职经验", "面试交流", "求职问答", "其他"] as const;
 export type PostCategory = (typeof postCategories)[number];
-export type CommunityPost = { id: string; title: string; category: PostCategory; body: string; at: string; updatedAt?: string };
+export type CommunityPost = { id: string; title: string; category: PostCategory; body: string; at: string; updatedAt?: string; createdAt?: string };
 
 export const postLimits = { title: 40, body: 2000 };
 
