@@ -39,6 +39,8 @@ type FeedCard = {
   tags: string[];
   meta: string;
   createdAt: string;
+  authorName: string;
+  authorAvatarFileId?: string;
 };
 
 export function Community() {
@@ -81,6 +83,8 @@ export function Community() {
       tags: tagsOf(resume?.target).length ? tagsOf(resume?.target) : ["简历分享"],
       meta: resume?.target || profile.cohort,
       createdAt: item.createdAt ?? "",
+      authorName: item.authorName ?? profile.name,
+      authorAvatarFileId: item.authorAvatarFileId,
     };
   });
   const postCards: FeedCard[] = posts.map((item) => ({
@@ -93,6 +97,8 @@ export function Community() {
     tags: [item.category],
     meta: "帖子",
     createdAt: item.createdAt ?? "",
+    authorName: item.authorName ?? profile.name,
+    authorAvatarFileId: item.authorAvatarFileId,
   }));
   let cards = [...shareCards, ...postCards].sort((a, b) => Date.parse(b.createdAt || "0") - Date.parse(a.createdAt || "0"));
 
@@ -139,6 +145,12 @@ export function Community() {
     : shareDetail ? shareComments.filter((item) => item.postId === shareDetail.id) : [];
   const detailTags = postDetail ? [postDetail.category] : tagsOf(linkedResume?.target);
   const detailMeta = postDetail ? "帖子" : linkedResume?.target ?? profile.cohort;
+  const detailAuthor = postDetail?.authorName ?? shareDetail?.authorName ?? name;
+  const detailAvatar = postDetail?.authorAvatarFileId
+    ? `/api/v1/files/${postDetail.authorAvatarFileId}/content`
+    : shareDetail?.authorAvatarFileId
+      ? `/api/v1/files/${shareDetail.authorAvatarFileId}/content`
+      : profile.avatar;
   const detailWhen = postDetail
     ? `${postDetail.at}${postDetail.updatedAt ? ` · 编辑于${postDetail.updatedAt}` : ""}`
     : shareDetail?.at || (resumeDetail?.drafts?.[0]?.savedAt ?? "").replace(/编辑$/, "");
@@ -175,9 +187,9 @@ export function Community() {
               {detailMissing ? <p>没有找到这条内容。</p> : (
                 <>
                   <div className="hub-who">
-                    <span className="hub-avatar">{profile.avatar ? <img src={profile.avatar} alt="" /> : name.slice(0, 1)}</span>
+                    <span className="hub-avatar">{detailAvatar ? <img src={detailAvatar} alt="" /> : detailAuthor.slice(0, 1)}</span>
                     <div>
-                      <strong>{name} <BadgeCheck size={14} /></strong>
+                      <strong>{detailAuthor} <BadgeCheck size={14} /></strong>
                       <p>{detailWhen}{detailMeta ? ` · ${detailMeta}` : ""}</p>
                     </div>
                   </div>
@@ -202,7 +214,7 @@ export function Community() {
                   </div>
                   {postDetail || shareDetail ? (
                     <form className="hub-comment" onSubmit={(event) => { event.preventDefault(); if (postDetail) addPostComment(postDetail.id, draft); else if (shareDetail) addShareComment(shareDetail.id, draft); setDraft(""); }}>
-                      {detailComments.map((item) => <p key={item.id}><b>{name}</b> {item.text}<small>{item.at}</small></p>)}
+                      {detailComments.map((item) => <p key={item.id}><b>{item.authorName || detailAuthor}</b> {item.text}<small>{item.at}</small></p>)}
                       <div className="hub-compose">
                         <textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="写下评论" aria-label="评论" />
                         <button type="submit">发表</button>
@@ -226,8 +238,8 @@ export function Community() {
                   onSave={() => item.kind === "帖子" ? togglePostSave(item.id) : toggleShareSave(item.id)}
                   onOpen={() => navigate(`/community/${item.id}`)}
                   thumb={item.kind === "简历"}
-                  name={name}
-                  avatar={profile.avatar}
+                  name={item.authorName || name}
+                  avatar={item.authorAvatarFileId ? `/api/v1/files/${item.authorAvatarFileId}/content` : profile.avatar}
                 />
               ))}
             </div>

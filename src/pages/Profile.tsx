@@ -1,6 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Camera, GraduationCap, Sparkles, UserRound, X } from "lucide-react";
 import type { Profile } from "../data";
+import { api } from "../api/client";
+import { useAuth } from "../auth";
 import { useApp } from "../store";
 import { directionLeaves, matchDirections } from "../taxonomy";
 
@@ -45,11 +47,38 @@ function Field({ label, value, onChange, area }: { label: string; value: string;
 
 export function ProfilePage() {
   const { profile, updateProfile, notify } = useApp();
+  const { refresh } = useAuth();
+  const sentRef = useRef("");
   const [direction, setDirection] = useState("");
   const found = matchDirections(direction);
   const fileRef = useRef<HTMLInputElement>(null);
   const initial = profile.name.trim().slice(0, 1) || "人";
   const line = [profile.cohort, profile.city, profile.school].filter(Boolean).join(" · ");
+
+  useEffect(() => {
+    const payload = {
+      name: profile.name,
+      school: profile.school,
+      major: profile.major,
+      cohort: profile.cohort,
+      city: profile.city,
+      phone: profile.phone,
+      contactEmail: profile.email,
+      statusText: profile.status,
+      background: profile.background,
+      salaryExpect: profile.salaryExpect,
+      directions: profile.directions,
+    };
+    const signature = JSON.stringify(payload);
+    if (signature === sentRef.current) return;
+    const timer = window.setTimeout(() => {
+      sentRef.current = signature;
+      void api.patch("/me/profile", payload)
+        .then(() => refresh())
+        .catch(() => notify("个人资料保存失败"));
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [profile, refresh, notify]);
 
   function set<K extends keyof Profile>(key: K, value: Profile[K]) {
     updateProfile({ [key]: value });
@@ -62,12 +91,31 @@ export function ProfilePage() {
       return;
     }
     try {
-      updateProfile({ avatar: await cropAvatar(file) });
+      const dataUrl = await cropAvatar(file);
+      updateProfile({ avatar: dataUrl });
+      const blob = await (await fetch(dataUrl)).blob();
+      const form = new FormData();
+      form.append("file", blob, "avatar.jpg");
+      form.append("purpose", "avatar");
+      const uploaded = await api.upload<{ fileId: string }>("/files", form);
+      await api.patch("/me/profile", { avatarFileId: uploaded.fileId });
+      await refresh();
       notify("头像已更新");
     } catch {
-      notify("这张图打不开，换一张试试");
+      notify("头像显示成功，但上传失败，请稍后再试");
     } finally {
       if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+
+  async function removeAvatar() {
+    updateProfile({ avatar: "" });
+    try {
+      await api.patch("/me/profile", { avatarFileId: null });
+      await refresh();
+      notify("已去掉照片");
+    } catch {
+      notify("头像移除失败，请稍后再试");
     }
   }
 
@@ -90,7 +138,7 @@ export function ProfilePage() {
             </button>
             <span className="profile-avatar-badge" aria-hidden="true"><Camera size={14} /></span>
           </div>
-          {profile.avatar ? <button className="btn btn-ghost profile-clear" type="button" onClick={() => updateProfile({ avatar: "" })}>去掉照片</button> : null}
+          {profile.avatar ? <button className="btn btn-ghost profile-clear" type="button" onClick={() => { void removeAvatar(); }}>去掉照片</button> : null}
           <input ref={fileRef} className="profile-file" type="file" accept="image/*" aria-label="选择头像图片" onChange={(event) => void onAvatar(event.target.files?.[0])} />
         </div>
         <div className="grow">

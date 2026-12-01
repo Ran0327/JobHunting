@@ -66,6 +66,8 @@ export function toShare(item: ApiCommunityItem): SharePost {
     at: displayTime(item.createdAt),
     draftId: item.resumeDraftId ?? undefined,
     createdAt: item.createdAt ?? undefined,
+    authorName: item.authorName,
+    authorAvatarFileId: item.authorAvatarFileId ?? undefined,
   };
 }
 
@@ -78,6 +80,8 @@ export function toPost(item: ApiCommunityItem): CommunityPost {
     at: displayTime(item.createdAt),
     updatedAt: item.updatedAt && item.updatedAt !== item.createdAt ? displayTime(item.updatedAt) : undefined,
     createdAt: item.createdAt ?? undefined,
+    authorName: item.authorName,
+    authorAvatarFileId: item.authorAvatarFileId ?? undefined,
   };
 }
 
@@ -87,6 +91,8 @@ export function toComment(item: ApiComment, postId: string): ShareComment {
     postId,
     text: item.body,
     at: displayTime(item.createdAt),
+    authorName: item.authorName,
+    authorAvatarFileId: item.authorAvatarFileId ?? undefined,
   };
 }
 

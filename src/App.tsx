@@ -5,6 +5,7 @@ import { FavoritesProvider } from "./favorites";
 import { ApplicationsProvider } from "./applications";
 import { ResumesProvider } from "./resumes";
 import { CommunityProvider } from "./communityStore";
+import { ProfileSync } from "./profileSync";
 import { Login } from "./pages/Login";
 import { Assistant } from "./pages/Assistant";
 import { Community } from "./pages/Community";
@@ -23,6 +24,7 @@ export function App() {
   return (
     <AuthProvider>
       <AppProvider>
+        <ProfileSync />
         <FavoritesProvider>
           <ApplicationsProvider>
             <ResumesProvider>
