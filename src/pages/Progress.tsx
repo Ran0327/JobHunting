@@ -335,9 +335,11 @@ function StageColumn({
   return (
     <section ref={setNodeRef} className={`column${highlight ? " is-over" : ""}`} data-stage={stage}>
       <h3 className="with-icon"><StageIcon size={15} /> {stage} <span className="num">{count}</span></h3>
-      <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-        <div className="stack">{children}</div>
-      </SortableContext>
+      <div className="column-scroll">
+        <SortableContext items={ids} strategy={verticalListSortingStrategy}>
+          <div className="stack">{children}</div>
+        </SortableContext>
+      </div>
     </section>
   );
 }

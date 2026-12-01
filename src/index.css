@@ -501,11 +501,12 @@ a.side-user:hover, a.side-user.on { background: #eaf7fd; }
 .chat-attach-x:hover { background: #d9ecf5; color: #334155; }
 .chat-reading { align-self: center; font-size: 12px; color: var(--muted); }
 .board { display: grid; grid-template-columns: repeat(5, minmax(200px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 6px; }
-.board > .column { min-width: 0; display: flex; flex-direction: column; max-height: 680px; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; transition: background .16s ease, box-shadow .16s ease; }
-.board > .column h3 { position: sticky; top: 0; z-index: 1; background: rgba(255, 255, 255, 0.94); }
-.board > .column .stack { flex: 1; align-content: start; min-height: 88px; }
+.board > .column { min-width: 0; display: flex; flex-direction: column; max-height: 680px; overflow: visible; transition: background .16s ease, box-shadow .16s ease; }
+.board > .column h3 { position: relative; z-index: 2; flex: none; margin: 0 0 10px; padding: 0 2px; background: transparent; }
+.board > .column .column-scroll { min-height: 0; flex: 1; overflow-x: hidden; overflow-y: auto; margin: 0 -12px -12px; padding: 0 12px 12px; scrollbar-width: thin; }
+.board > .column .stack { align-content: start; min-height: 88px; }
 .board > .column.is-over { background: #eaf7fd; box-shadow: inset 0 0 0 1px rgba(111, 179, 208, 0.28), var(--shadow); }
-.board > .column.is-over h3 { background: #eaf7fd; }
+.board > .column.is-over h3 { color: var(--indigo-deep); }
 .board .progress-card { cursor: grab; user-select: none; transition: box-shadow .15s ease, background .15s ease; }
 .board .progress-card:hover { background: #eaf7fd; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1); }
 .board .progress-card.is-ghost { background: rgba(238, 242, 255, 0.72); border: 1.5px dashed rgba(111, 179, 208, 0.55); box-shadow: none; }
@@ -1635,19 +1636,3 @@ body.cloud .hub-actions button.on { background: #eaf7fd; color: var(--indigo-dee
 }
 .user-menu-signout:hover { background: #fff1f0; }
 
-.user-menu-action {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  border: 0;
-  background: transparent;
-  border-radius: 10px;
-  padding: 8px 10px;
-  color: #3f7e9b;
-  font-size: 13px;
-  font-weight: 650;
-  text-align: left;
-}
-.user-menu-action:hover { background: #eaf7fd; }
-.user-menu-action:disabled { opacity: 0.55; }
