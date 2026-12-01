@@ -52,7 +52,7 @@ export function UserMenu() {
       notify(result.message);
       if (result.imported) setOpen(false);
     } catch {
-      notify("??????????????");
+      notify("本地数据同步失败，请稍后再试");
     } finally {
       setSyncing(false);
     }
@@ -80,7 +80,7 @@ export function UserMenu() {
       {open ? (
         <div className="user-menu-pop" role="menu">
           <button className="user-menu-action" type="button" role="menuitem" onClick={() => { void syncLocal(); }} disabled={syncing}>
-            <CloudUpload size={16} /> {syncing ? "????" : "??????"}
+            <CloudUpload size={16} /> {syncing ? "同步中…" : "同步本地数据"}
           </button>
           {items.map((item) => {
             const Icon = item.icon;
@@ -91,7 +91,7 @@ export function UserMenu() {
             );
           })}
           <button className="user-menu-signout" type="button" role="menuitem" onClick={() => { void signOut(); }}>
-            <LogOut size={16} /> ????
+            <LogOut size={16} /> 退出登录
           </button>
         </div>
       ) : null}
