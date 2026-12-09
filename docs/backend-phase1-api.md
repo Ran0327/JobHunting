@@ -21,7 +21,7 @@
 6. 投递记录、面试轮次、看板排序、投递汇总。
 7. 一键分享简历、社区帖子、评论、点赞、收藏。
 8. AI 会话、消息、SSE 流式输出、文件附件。
-9. localStorage / IndexedDB 旧数据迁移。
+9. 每日待办、投递目标统计、AI 分析与规则兜底建议。
 
 本阶段暂不实现：
 
@@ -41,7 +41,6 @@
 | 职位筛选 | 第一阶段 `GET /jobs` 返回完整列表，前端继续本地筛选 |
 | 社区信息流 | 需要登录后访问 |
 | 头像文件 | 设为 public，可被社区和导航栏直接读取 |
-| 旧数据迁移 | 放在第一阶段最后 |
 | 草稿保存 | 上传 Word 得到 `fileId`，再用一个 PATCH 同时保存文件引用和纯文本 |
 | 一键分享 | 后端读取草稿生成快照，前端不能提交完整快照 |
 | AI 流式输出 | 使用 POST + SSE，不使用浏览器原生 EventSource |
@@ -497,28 +496,65 @@ data: {"code":"AI_UPSTREAM_ERROR","message":"模型服务暂时不可用"}
 - 需要心跳事件，避免代理超时。
 - 按用户做 AI 请求限流。
 
-### 4.11 旧数据迁移
+### 4.11 每日待办
 
 | 方法 | 路径 | 鉴权 | 作用 | 成功状态 |
 |---|---|---|---|---|
-| POST | `/api/v1/imports/legacy-state` | 是 | 导入 localStorage / IndexedDB 旧数据 | 200 / 201 |
+| GET | `/api/v1/todos/today` | 是 | 获取今日待办与统计 | 200 |
+| GET | `/api/v1/todos/suggestions` | 是 | 获取 AI 分析后的建议，失败时回退规则建议 | 200 |
+| POST | `/api/v1/todos` | 是 | 新增待办 | 201 |
+| PATCH | `/api/v1/todos/{id}` | 是 | 编辑待办、外部投递数、完成状态 | 200 |
+| DELETE | `/api/v1/todos/{id}` | 是 | 删除待办 | 204 |
 
-迁移内容：
+新增待办请求：
 
-- 职位收藏
-- 投递记录和面试轮次
-- 简历、草稿、章节、任务
-- 社区分享、帖子、收藏、评论
-- AI 会话和消息
+```json
+{
+  "title": "今天投 5 份简历",
+  "kind": "apply",
+  "targetCount": 5,
+  "manualCount": 0,
+  "note": "优先投前端岗位"
+}
+```
 
-要求：
+字段约束：
 
-- 前端先上传头像、Word、AI 图片和文档，拿到 `fileId`。
-- 后端把旧字符串 ID 映射成 UUID，并返回映射表。
-- 接口必须支持重复调用而不重复插入。
-- 迁移完成前不能删除 localStorage 原始数据。
+- `kind` 只能是 `manual`（手动待办）或 `apply`（投递目标）。
+- `apply` 任务不能手动勾选，完成状态由“本站今日确认投递 + 外部已投”是否达到 `targetCount` 计算。
+- `manual` 任务使用 `done` 标记完成，`targetCount` 固定为 1。
+- `targetCount` 不设上限，最小为 1；`manualCount` 最小为 0。
+- 待办按 `todo_date` 独立保存，默认 `date.today()`，不会自动复制到第二天。
+- `applications.applied_at` 记录投递确认日期；历史导入记录保持 `NULL`，避免被误算为今日投递。
 
----
+建议接口返回示例：
+
+```json
+[
+  {
+    "key": "unviewed-uuid",
+    "title": "检查澄光智能的投递是否被查看",
+    "reason": "5 天前投递还没标记已查看，适合核对简历版本或换渠道跟进。",
+    "kind": "manual",
+    "targetCount": 1,
+    "source": "ai"
+  }
+]
+```
+
+建议生成流程：
+
+```text
+1. Repository 读取投递、面试轮次、简历任务、投递目标和今日待办。
+2. Service 用确定性规则提取候选信号，每条候选带真实 evidence id。
+3. AI 结合今日数据，从候选中选择最多 3 条、排序并改写 title/reason。
+4. 后端校验返回的 key 必须属于候选集合，kind/targetCount/evidence 不能由 AI 修改。
+5. 校验通过返回 source=ai；AI 超时、格式错误或选择不存在的候选时，回退规则候选并标记 source=rules。
+```
+
+这样可以避免 AI 凭空新增事实，同时让 AI 参与“今天先做哪几条”的筛选和排序。
+
+前端会按 `source` 显示“AI 分析”或“规则建议”，不会把规则结果伪装成 AI 分析。
 
 ## 5. 关键接口契约
 
@@ -747,7 +783,7 @@ job_group, job_sub, job_leaf
 6. 投递：投递 CRUD、阶段移动、看板排序、面试轮次、汇总接口。
 7. 社区：分享快照、帖子、评论、点赞、收藏、信息流。
 8. AI：会话、消息、SSE、附件、限流。
-9. 迁移与联调：localStorage 导入、前端 API 适配、集成测试、Docker 部署验收。
+9. 联调与验收：前端 API 适配、集成测试、Docker 部署验收。
 
 每一步验收都要检查：
 
@@ -786,7 +822,6 @@ job_group, job_sub, job_leaf
 - 草稿保存同时写入 `documentFileId` 和 `bodyText`。
 - 至少保留一个草稿。
 - 删除草稿后 Word 文件按引用清理。
-- 旧数据迁移可重复执行。
 
 ### 10.4 投递
 
