@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      :root { color-scheme: light; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        width: 330px;
+        padding: 14px;
+        font: 13px/1.5 "Microsoft YaHei", "Segoe UI", sans-serif;
+        color: #183b4d;
+        background: #f5fbfe;
+      }
+      h1 { margin: 0 0 2px; font-size: 15px; }
+      .sub { margin: 0 0 12px; color: #6b8798; font-size: 11.5px; }
+      label { display: block; margin-bottom: 8px; }
+      label > span { display: block; margin-bottom: 3px; color: #6b8798; font-size: 11.5px; }
+      input[type="text"], input[type="password"], input[type="number"] {
+        width: 100%;
+        padding: 6px 8px;
+        border: 1px solid #d7e7ef;
+        border-radius: 8px;
+        background: #fff;
+        color: #183b4d;
+        font: inherit;
+      }
+      .row { display: flex; gap: 8px; }
+      .row > label { flex: 1; }
+      .check { display: flex; align-items: center; gap: 6px; margin: 2px 0 10px; }
+      .check span { color: #315668; font-size: 12px; }
+      button {
+        width: 100%;
+        padding: 9px 10px;
+        border: 0;
+        border-radius: 9px;
+        background: #3f7e9b;
+        color: #fff;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:disabled { opacity: 0.6; cursor: default; }
+      .status {
+        margin-top: 10px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: #eaf6fc;
+        color: #3f7e9b;
+        font-size: 11.5px;
+        min-height: 30px;
+        word-break: break-all;
+      }
+      .result { margin-top: 8px; color: #315668; font-size: 11.5px; }
+      .hint { margin-top: 8px; color: #8aa4b3; font-size: 10.5px; line-height: 1.5; }
+    </style>
+  </head>
+  <body>
+    <h1>职途岗位采集</h1>
+    <p class="sub">先登录 BOSS，再点开始；不需要提供账号密码</p>
+
+    <label>
+      <span>职途后端地址</span>
+      <input id="backend" type="text" placeholder="http://zhitu.betterme1024.com" />
+    </label>
+    <label>
+      <span>采集令牌（服务器 INGEST_TOKEN）</span>
+      <input id="ingestToken" type="password" placeholder="填写服务器 .env 里的 INGEST_TOKEN" />
+    </label>
+    <label>
+      <span>关键词（逗号分隔，留空抓当前页）</span>
+      <input id="keywords" type="text" placeholder="大模型算法,大模型应用开发" />
+    </label>
+    <div class="row">
+      <label><span>每词页数</span><input id="pages" type="number" min="1" value="1" /></label>
+      <label><span>城市码</span><input id="city" type="text" value="101010100" /></label>
+    </div>
+    <div class="row">
+      <label><span>最多详情数</span><input id="maxDetails" type="number" min="1" value="20" /></label>
+      <label><span>间隔(ms)</span><input id="delay" type="number" min="800" step="100" value="2500" /></label>
+    </div>
+    <label class="check">
+      <input id="withDetail" type="checkbox" checked />
+      <span>抓取职位详情 JD</span>
+    </label>
+
+    <button id="start" type="button">开始采集</button>
+    <div id="status" class="status">就绪</div>
+    <div id="result" class="result"></div>
+    <p class="hint">采集在 BOSS 页面内进行：复用你当前的登录会话，不读取也不上传你的账号密码。请勿高频采集。</p>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

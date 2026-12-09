@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "职途岗位采集助手",
+  "version": "1.0.0",
+  "description": "复用你在 BOSS 直聘的登录会话，采集岗位与 JD 并上传到职途，不需要提供账号密码。",
+  "permissions": ["storage", "tabs"],
+  "host_permissions": [
+    "https://www.zhipin.com/*",
+    "http://zhitu.betterme1024.com/*",
+    "http://localhost:8000/*",
+    "http://127.0.0.1:8000/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "职途岗位采集"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.zhipin.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

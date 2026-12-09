@@ -1,0 +1,23 @@
+services:
+  browser:
+    image: zhitu-browser:latest
+    build:
+      context: ./browser
+    container_name: zhitu-browser
+    shm_size: "1gb"
+    ports:
+      - "127.0.0.1:6080:6080"
+      - "127.0.0.1:9222:9222"
+    volumes:
+      - browser-data:/data
+    networks:
+      - default
+      - jobhunting_default
+    restart: unless-stopped
+
+networks:
+  jobhunting_default:
+    external: true
+
+volumes:
+  browser-data:
