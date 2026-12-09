@@ -36,6 +36,7 @@ function superdocExportWorker(): Plugin {
 }
 
 export default defineConfig({
+  base: "./",
   plugins: [superdocExportWorker(), react()],
   server: {
     port: 5173,

@@ -4,6 +4,7 @@ import { RichText } from "../components/RichText";
 import interviewer from "../assets/interviewer.jpg";
 import { interviewCatalog } from "../interviewCatalog";
 import { reviewAnswer } from "../replies";
+import { reviewInterviewAnswer } from "../api/interview";
 import { useApp } from "../store";
 
 type SpeechRec = {
@@ -33,6 +34,7 @@ export function Interview() {
   const [draft, setDraft] = useState("");
   const [speaking, setSpeaking] = useState(false);
   const [listening, setListening] = useState(false);
+  const [thinking, setThinking] = useState(false);
   const endRef = useRef<HTMLDivElement | null>(null);
 
   const category = interviewCatalog.find((item) => item.name === picked?.category);
@@ -82,21 +84,33 @@ export function Interview() {
     speak(text);
   }
 
-  function send(text: string) {
+  async function send(text: string) {
     const content = text.trim();
     if (!question) {
       notify("先在左侧选一个方向");
       return;
     }
-    if (!content) return;
-    const review = reviewAnswer(question.id, content);
+    if (!content || thinking) return;
     const stamp = Date.now();
-    setTurns((prev) => [
-      ...prev,
-      { id: `u-${stamp}`, role: "user", text: content },
-      { id: `a-${stamp}`, role: "interviewer", text: review },
-    ]);
+    setTurns((prev) => [...prev, { id: `u-${stamp}`, role: "user", text: content }]);
     setDraft("");
+    setThinking(true);
+    let review = "";
+    try {
+      const result = await reviewInterviewAnswer({
+        question: question.text,
+        kind: question.kind,
+        guide: question.guide,
+        direction: picked?.direction ?? "",
+        answer: content,
+      });
+      review = result.review;
+    } catch {
+      review = reviewAnswer(question.id, content);
+    } finally {
+      setThinking(false);
+    }
+    setTurns((prev) => [...prev, { id: `a-${stamp}`, role: "interviewer", text: review }]);
     speak(review);
   }
 
@@ -187,12 +201,17 @@ export function Interview() {
                 <RichText text={item.text} />
               </div>
             ))}
+            {thinking ? (
+              <div className="bubble assistant">
+                <RichText text="面试官正在组织语言…" />
+              </div>
+            ) : null}
             <div ref={endRef} />
           </div>
-          <form className="chat-form" onSubmit={(event) => { event.preventDefault(); send(draft); }}>
-            <button className={`quiet${listening ? " on" : ""}`} type="button" aria-label="发语音" onClick={listen}><Mic size={16} /></button>
-            <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="打字回答，或点麦克风说话" aria-label="回答" />
-            <button className="plane-mark tip" type="submit" data-tip="发送" aria-label="发送"><Send size={16} /></button>
+          <form className="chat-form" onSubmit={(event) => { event.preventDefault(); void send(draft); }}>
+            <button className={`quiet${listening ? " on" : ""}`} type="button" aria-label="发语音" disabled={thinking} onClick={listen}><Mic size={16} /></button>
+            <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={thinking ? "面试官正在回复…" : "打字回答，或点麦克风说话"} aria-label="回答" />
+            <button className="plane-mark tip" type="submit" data-tip="发送" aria-label="发送" disabled={thinking}><Send size={16} /></button>
           </form>
         </section>
       </div>

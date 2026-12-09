@@ -14,11 +14,11 @@ export type JobFacts = {
 const bossIds = new Set(["meituan", "bytedance", "ctrip", "xhs-web", "alibaba", "chengguang"]);
 
 export function jobFacts(job: Job): JobFacts {
-  const source = bossIds.has(job.id) ? "BOSS直聘" : "智联招聘";
+  const source = job.source ?? (bossIds.has(job.id) ? "BOSS直聘" : "智联招聘");
   const query = encodeURIComponent(`${job.company.split("·")[0]} ${job.title}`);
-  const sourceUrl = source === "BOSS直聘"
+  const sourceUrl = job.sourceUrl || (source === "BOSS直聘"
     ? `https://www.zhipin.com/web/geek/job?query=${query}`
-    : `https://sou.zhaopin.com/?kw=${query}`;
+    : `https://sou.zhaopin.com/?kw=${query}`);
   const salaryBand = job.recruit === "实习"
     ? "5-10k"
     : /11–14|12–16/.test(job.salary)

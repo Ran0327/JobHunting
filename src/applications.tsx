@@ -111,6 +111,7 @@ export function ApplicationsProvider({ children }: { children: ReactNode }) {
       try {
         const created = await createApplicationApi(input);
         await refresh();
+        window.dispatchEvent(new Event("todo-data-changed"));
         notify("已记入投递");
         return created;
       } catch {

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Bell, Bookmark, CloudUpload, FileText, LogOut, MoreHorizontal, UserRound } from "lucide-react";
-import { migrateLocalState } from "../api/legacy";
+import { Bell, Bookmark, FileText, LogOut, MoreHorizontal, UserRound } from "lucide-react";
 import { useAuth } from "../auth";
 import { useApp } from "../store";
 
@@ -13,9 +12,8 @@ const items = [
 ];
 
 export function UserMenu() {
-  const { profile, leaveGuard, notify } = useApp();
-  const { user, logout } = useAuth();
-  const [syncing, setSyncing] = useState(false);
+  const { profile, leaveGuard } = useApp();
+  const { logout } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const name = profile.name.trim() || "未填写姓名";
@@ -44,19 +42,6 @@ export function UserMenu() {
     };
   }, [open]);
 
-  async function syncLocal() {
-    if (!user || syncing) return;
-    setSyncing(true);
-    try {
-      const result = await migrateLocalState(user.id);
-      notify(result.message);
-      if (result.imported) setOpen(false);
-    } catch {
-      notify("本地数据同步失败，请稍后再试");
-    } finally {
-      setSyncing(false);
-    }
-  }
 
   async function signOut() {
     setOpen(false);
@@ -79,9 +64,6 @@ export function UserMenu() {
       </button>
       {open ? (
         <div className="user-menu-pop" role="menu">
-          <button className="user-menu-action" type="button" role="menuitem" onClick={() => { void syncLocal(); }} disabled={syncing}>
-            <CloudUpload size={16} /> {syncing ? "同步中…" : "同步本地数据"}
-          </button>
           {items.map((item) => {
             const Icon = item.icon;
             return (

@@ -31,4 +31,5 @@ export type MeResponse = {
   user: AuthUser;
   profile: AuthProfile;
   preferences: AuthPreferences;
+  token?: string | null;
 };

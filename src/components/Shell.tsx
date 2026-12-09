@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Bookmark, Briefcase, FileText, Flag, LayoutDashboard, MessageSquare, Mic, RotateCcw, Search, Sparkles, UserRound, Users, X } from "lucide-react";
+import { Bookmark, Briefcase, FileText, Flag, LayoutDashboard, MessageSquare, Mic, Monitor, RotateCcw, Search, Sparkles, UserRound, Users, X } from "lucide-react";
 import { ApplyDialogs } from "./ApplyDialogs";
 import { UserMenu } from "./UserMenu";
 import { useApp } from "../store";
@@ -8,6 +8,7 @@ import { useApp } from "../store";
 const nav = [
   { to: "/", label: "工作台", icon: LayoutDashboard, end: true },
   { to: "/jobs", label: "职位", icon: Briefcase, end: false },
+  { to: "/browser", label: "云采集", icon: Monitor, end: false },
   { to: "/resumes", label: "简历", icon: FileText, end: false },
   { to: "/assistant", label: "AI 助手", icon: Sparkles, end: false },
   { to: "/progress", label: "进度", icon: Flag, end: false },
@@ -26,6 +27,7 @@ const petals = Array.from({ length: 18 }, (_, index) => ({
 function heading(pathname: string) {
   if (pathname.startsWith("/jobs/")) return ["职位详情", "薪资、门槛、入口和风险放在同一页"];
   if (pathname.startsWith("/jobs")) return ["职位管理", "岗位、学历和薪资都在下拉里"];
+  if (pathname.startsWith("/browser")) return ["云浏览器采集", "远程登录第三方后直接采集"];
   if (pathname.startsWith("/resumes")) return ["简历管理", "新建简历，用下拉切换每一次编辑"];
   if (pathname.startsWith("/assistant")) return ["AI 求职助手", "可以发图片、文档和语音，也能新开一段对话"];
   if (pathname.startsWith("/interview")) return ["模拟面试", "打字、语音，屏幕上是模拟面试官。题目按行业放在左侧"];

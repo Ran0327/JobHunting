@@ -109,6 +109,7 @@ export function matchDirections(query: string) {
 export function classifyJob(job: { title: string; tags: string[] }): [string, string, string] {
   const blob = `${job.title} ${job.tags.join(" ")}`;
   if (/产品/.test(blob)) return ["产品", "产品经理", "产品培训生"];
+  if (/大模型|LLM|AI\s*应用|人工智能/.test(blob)) return ["互联网/AI", "人工智能", "算法工程师"];
   if (/算法|检索/.test(blob)) return ["互联网/AI", "人工智能", "算法工程师"];
   if (/Java/.test(job.title)) return ["互联网/AI", "后端开发", "Java"];
   if (/全栈/.test(job.title)) return ["互联网/AI", "后端开发", "全栈工程师"];
