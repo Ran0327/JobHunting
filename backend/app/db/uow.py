@@ -12,10 +12,10 @@ from app.repositories.community import CommunityRepository
 from app.repositories.favorites import FavoriteRepository
 from app.repositories.files import FileRepository
 from app.repositories.jobs import JobRepository
-from app.repositories.legacy import LegacyImportRepository
 from app.repositories.preferences import PreferenceRepository
 from app.repositories.profiles import ProfileRepository
 from app.repositories.resumes import DraftRepository, ResumeRepository
+from app.repositories.todos import DailyTodoRepository
 from app.repositories.users import UserRepository
 
 
@@ -33,9 +33,9 @@ class UnitOfWork:
         self.community: CommunityRepository
         self.ai_threads: AiThreadRepository
         self.ai_messages: AiMessageRepository
-        self.legacy_imports: LegacyImportRepository
         self.jobs: JobRepository
         self.favorites: FavoriteRepository
+        self.todos: DailyTodoRepository
 
     async def __aenter__(self) -> "UnitOfWork":
         self.session = session_factory()
@@ -50,9 +50,9 @@ class UnitOfWork:
         self.community = CommunityRepository(self.session)
         self.ai_threads = AiThreadRepository(self.session)
         self.ai_messages = AiMessageRepository(self.session)
-        self.legacy_imports = LegacyImportRepository(self.session)
         self.jobs = JobRepository(self.session)
         self.favorites = FavoriteRepository(self.session)
+        self.todos = DailyTodoRepository(self.session)
         return self
 
     async def __aexit__(

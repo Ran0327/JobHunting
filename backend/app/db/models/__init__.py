@@ -8,13 +8,13 @@ from app.db.models.community import (
 )
 from app.db.models.file import File
 from app.db.models.job import Job, JobFavorite, JobSalaryPart
-from app.db.models.legacy import LegacyImport
 from app.db.models.resume import (
     Resume,
     ResumeDraft,
     ResumeDraftSection,
     ResumeTask,
 )
+from app.db.models.todo import DailyTodo
 from app.db.models.user import User, UserDirection, UserPreference, UserProfile
 
 __all__ = [
@@ -26,12 +26,12 @@ __all__ = [
     "CommunityItem",
     "CommunityLike",
     "CommunitySave",
+    "DailyTodo",
     "File",
     "InterviewRound",
     "Job",
     "JobFavorite",
     "JobSalaryPart",
-    "LegacyImport",
     "Resume",
     "ResumeDraft",
     "ResumeDraftSection",
