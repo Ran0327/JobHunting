@@ -46,6 +46,7 @@ class ApplicationEntity:
     resume_name_snapshot: str | None
     draft_label_snapshot: str | None
     file_name_snapshot: str | None
+    applied_at: date | None = None
     created_at: datetime | None = None
     updated_at: datetime | None = None
     rounds: list[InterviewRoundEntity] = field(default_factory=list)

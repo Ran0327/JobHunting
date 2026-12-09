@@ -1,24 +1,11 @@
-import { useState } from "react";
-import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { BadgeCheck, Briefcase, CalendarClock, Eye, ListChecks, Sparkles } from "lucide-react";
 import { Highlight } from "../components/RichText";
+import { TodayTodoLauncher } from "../components/TodayTodos";
 import { jobs, matchScore, stages, type Stage } from "../data";
 import { useApplications } from "../applications";
 import { useApp } from "../store";
-import { buildTodayTasks, summarizeTasks } from "../todayTasks";
-
-const nextMeta: Record<string, { title: string; action: string; to: string }> = {
-  "edit-alibaba": { title: "阿里巴巴 · 中后台前端", action: "改简历", to: "/resumes" },
-  "exam-bytedance": { title: "字节跳动 · 前端研发", action: "准备笔试", to: "/jobs/bytedance" },
-  "interview-xhs": { title: "小红书 · 产品培训生", action: "准备面试", to: "/progress" },
-  "reply-offers": { title: "澄光智能 / 小红书社区前端", action: "比较 Offer", to: "/progress" },
-};
-
-function taskDetail(text: string) {
-  const index = text.indexOf("：");
-  return index >= 0 ? text.slice(index + 1) : text;
-}
+import { useTodos } from "../todos";
 
 function Ring({ value }: { value: number }) {
   return (
@@ -31,8 +18,10 @@ function Ring({ value }: { value: number }) {
 export function Dashboard() {
   const { applications } = useApplications();
   const { profile, reopenChecklist } = useApp();
-  const todayTasks = buildTodayTasks(applications.length);
-  const taskSummary = summarizeTasks(todayTasks);
+  const { day, openTodo } = useTodos();
+  const summary = day?.summary ?? { total: 0, done: 0, pending: 0, rate: 0, siteApplied: 0 };
+  const pendingTodos = (day?.items ?? []).filter((item) => !item.done);
+  const nextTodos = pendingTodos.slice(0, 4);
   const counts = Object.fromEntries(stages.map((stage) => [stage, applications.filter((item) => item.stage === stage).length])) as Record<Stage, number>;
   const active = applications.filter((item) => item.stage !== "未通过").length;
   const offers = counts.Offer;
@@ -41,9 +30,6 @@ export function Dashboard() {
     .filter((job) => job.recommend && !appliedIds.has(job.id))
     .sort((a, b) => matchScore(b) - matchScore(a))
     .slice(0, 3);
-  const pendingTasks = todayTasks.filter((task) => !task.done);
-  const nextTasks = pendingTasks.filter((task) => task.id !== "apply").slice(0, 4);
-  const [taskTip, setTaskTip] = useState<{ text: string; x: number; y: number } | null>(null);
 
   return (
     <div className="stack">
@@ -54,7 +40,7 @@ export function Dashboard() {
             {profile.city ? ` · ${profile.city}` : ""}
           </div>
           <h2>早上好，{profile.name}</h2>
-          <p className="hero-lead">今天有 {counts.面试} 个面试跟进，{taskSummary.pending} 项任务待完成。把注意力放在最值得推进的岗位上。</p>
+          <p className="hero-lead">今天有 {counts.面试} 个面试跟进，{summary.pending} 项任务待完成。把注意力放在最值得推进的岗位上。</p>
           <div className="hero-actions">
             <Link className="btn-primary" to="/progress">查看进度 →</Link>
             <Link className="btn-ghost" to="/interview">开始模拟面试</Link>
@@ -63,30 +49,24 @@ export function Dashboard() {
         <aside className="hero-progress">
           <div className="hero-progress-head">
             <div className="hero-progress-copy">
-              <span>本周完成度</span>
-              <strong>{taskSummary.pending} 项待完成</strong>
+              <span>今日待办</span>
+              <strong>{summary.pending} 项待完成</strong>
             </div>
-            <Ring value={taskSummary.rate} />
+            <div className="hero-progress-actions">
+              <TodayTodoLauncher />
+              <Ring value={summary.rate} />
+            </div>
           </div>
-          <div className="hero-task-list" onScroll={() => setTaskTip(null)}>
-            {pendingTasks.map((task) => (
-              <div
-                key={task.id}
-                className="hero-task"
-                onMouseEnter={(event) => {
-                  const rect = event.currentTarget.getBoundingClientRect();
-                  const zoom = Number.parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
-                  setTaskTip({
-                    text: taskDetail(task.text),
-                    x: (rect.left - 12) / zoom,
-                    y: (rect.top + rect.height / 2) / zoom,
-                  });
-                }}
-                onMouseLeave={() => setTaskTip(null)}
-              >
-                <span>{task.text.split("：")[0]}</span>
-              </div>
-            ))}
+          <div className="hero-task-list">
+            {pendingTodos.length === 0 ? (
+              <div className="hero-task empty">今天的待办都完成了</div>
+            ) : (
+              pendingTodos.map((todo) => (
+                <button key={todo.id} className="hero-task" type="button" onClick={() => openTodo(todo.id)}>
+                  <span>{todo.title}</span>
+                </button>
+              ))
+            )}
           </div>
         </aside>
       </section>
@@ -113,18 +93,23 @@ export function Dashboard() {
             <button className="check-progress" type="button" onClick={reopenChecklist}>核对进度</button>
           </div>
           <div className="next-list">
-            {nextTasks.map((task) => {
-              const meta = nextMeta[task.id];
-              return (
-                <Link key={task.id} to={meta?.to ?? "/progress"} className="next-item">
+            {nextTodos.length === 0 ? (
+              <p className="hint">今天还没有待办，点右上角的待办图标添加一条。</p>
+            ) : (
+              nextTodos.map((todo) => (
+                <button key={todo.id} className="next-item" type="button" onClick={() => openTodo(todo.id)}>
                   <div>
-                    <strong>{meta?.title ?? task.text.split("：")[0]}</strong>
-                    <p>{taskDetail(task.text)}</p>
+                    <strong>{todo.title}</strong>
+                    <p>
+                      {todo.kind === "apply"
+                        ? `今日投递 ${todo.currentCount} / ${todo.targetCount}，还差 ${Math.max(0, todo.targetCount - todo.currentCount)} 份`
+                        : todo.note || "手动待办"}
+                    </p>
                   </div>
-                  <span className="next-action">{meta?.action ?? "去处理"}</span>
-                </Link>
-              );
-            })}
+                  <span className="next-action">查看</span>
+                </button>
+              ))
+            )}
           </div>
         </article>
 
@@ -151,14 +136,6 @@ export function Dashboard() {
           </div>
         </article>
       </section>
-      {taskTip
-        ? createPortal(
-            <div className="hero-task-tip" style={{ left: taskTip.x, top: taskTip.y }}>
-              {taskTip.text}
-            </div>,
-            document.body,
-          )
-        : null}
     </div>
   );
 }

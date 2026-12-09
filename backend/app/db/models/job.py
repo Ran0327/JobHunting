@@ -6,12 +6,13 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Index,
     String,
     Text,
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -30,6 +31,13 @@ class Job(Base):
             "recruit IN ('campus', 'social', 'internship')", name="ck_jobs_recruit"
         ),
         CheckConstraint("risk IN ('low', 'medium', 'high')", name="ck_jobs_risk"),
+        Index(
+            "uq_jobs_source_external_id",
+            "source",
+            "external_id",
+            unique=True,
+            postgresql_where=text("external_id <> ''"),
+        ),
     )
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
@@ -71,6 +79,23 @@ class Job(Base):
     risk_text: Mapped[str] = mapped_column(Text, default="")
     extra: Mapped[str] = mapped_column(Text, default="")
     recommend: Mapped[bool] = mapped_column(Boolean, default=False)
+    source: Mapped[str] = mapped_column(
+        String(24), default="manual", server_default=text("'manual'")
+    )
+    external_id: Mapped[str] = mapped_column(
+        String(64), default="", server_default=text("''")
+    )
+    source_url: Mapped[str] = mapped_column(Text, default="", server_default=text("''"))
+    jd: Mapped[str] = mapped_column(Text, default="", server_default=text("''"))
+    raw_json: Mapped[dict] = mapped_column(
+        JSONB, default=dict, server_default=text("'{}'::jsonb")
+    )
+    first_seen_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    last_seen_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

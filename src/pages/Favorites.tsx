@@ -3,14 +3,15 @@ import { Link } from "react-router-dom";
 import { Bookmark } from "lucide-react";
 import { JobCard } from "../components/JobCard";
 import { browseJobs, emptyJobFilters, JobFilterBar, type JobFilters } from "../components/JobFilterBar";
-import { jobById } from "../data";
 import { useCommunity } from "../communityStore";
 import { useFavorites } from "../favorites";
+import { useJobSource } from "../jobSource";
 
 type Tab = "职位" | "简历" | "帖子";
 
 export function Favorites() {
   const { jobIds } = useFavorites();
+  const { byId } = useJobSource();
   const { shares, shareSaves, posts, postSaves, removeShareSaves, togglePostSave } = useCommunity();
   const [tab, setTab] = useState<Tab>("职位");
   const [filters, setFilters] = useState<JobFilters>(emptyJobFilters);
@@ -18,9 +19,9 @@ export function Favorites() {
   const [sub, setSub] = useState("全部");
   const [leaf, setLeaf] = useState("全部");
   const savedJobs = useMemo(() => jobIds.flatMap((id) => {
-    const job = jobById(id);
+    const job = byId(id);
     return job ? [job] : [];
-  }), [jobIds]);
+  }), [jobIds, byId]);
   const visibleJobs = useMemo(
     () => browseJobs(savedJobs, { group, sub, leaf }, filters),
     [savedJobs, group, sub, leaf, filters],

@@ -29,6 +29,18 @@ export type Job = {
   riskText: string;
   extra: string;
   recommend: boolean;
+  source?: "BOSS直聘" | "智联招聘";
+  sourceUrl?: string;
+  jd?: string;
+  externalId?: string;
+  firstSeenAt?: string;
+  lastSeenAt?: string;
+  experience?: string;
+  degree?: string;
+  industry?: string;
+  welfare?: string[];
+  bossName?: string;
+  bossTitle?: string;
 };
 
 export type InterviewMode = "线上" | "线下";
@@ -540,6 +552,138 @@ export const jobs: Job[] = [
     extra: "已发 Offer。比较时把往返成本算进去。",
     recommend: false,
   },
+  {
+    id: "baidu-llm",
+    title: "大模型应用开发工程师",
+    aliases: ["LLM 应用工程师", "AI 应用开发"],
+    company: "百度",
+    size: "万人以上",
+    commute: "北京海淀，地铁约 30 分钟",
+    family: "北京，可住公司附近",
+    salary: "20–35k · 15薪",
+    parts: [
+      { label: "底薪", value: "固定月薪为主，按职级定档" },
+      { label: "绩效", value: "季度绩效影响浮动部分" },
+      { label: "奖金", value: "年终 2–4 个月，按绩效与部门包" },
+      { label: "附带条件", value: "签字费若出现通常绑定服务期" },
+    ],
+    conditions: ["年终与绩效挂钩", "试用期比例要单独确认"],
+    negotiate: ["用项目指标谈职级", "问清固定与浮动比例"],
+    employment: "直招",
+    recruit: "校招",
+    tags: ["大模型", "应用", "校招"],
+    reasons: ["你做过 RAG 与 Prompt 工程，和岗位的落地场景接近", "独立完成过完整 Web 应用，交付能力可验证"],
+    gaps: ["缺少大规模线上服务的经验"],
+    duties: ["基于大模型做企业知识库与问答应用", "设计 RAG 链路与评测集", "和业务方迭代 Prompt 与效果"],
+    rest: "双休，版本周会偶尔到晚上。",
+    atmosphere: "技术评审多，强调指标与可复现。",
+    insider: "可问在百度的学长组内做的是搜索还是大模型应用。",
+    channel: "百度校招官网 · 北京 · 大模型应用方向。",
+    channelOk: true,
+    risk: "低",
+    riskText: "校招官网直招，用工主体清楚。",
+    extra: "接受应届，面试会追问 RAG 链路和评测方法。",
+    recommend: true,
+  },
+  {
+    id: "aliyun-llm",
+    title: "大模型算法工程师",
+    aliases: ["LLM 算法", "基础模型算法"],
+    company: "阿里云",
+    size: "万人以上",
+    commute: "北京/杭州，可选工作地",
+    family: "北京或杭州，需和家里商量",
+    salary: "25–40k · 16薪",
+    parts: [
+      { label: "底薪", value: "固定月薪，按职级带宽" },
+      { label: "绩效", value: "绩效影响年终与股票" },
+      { label: "奖金", value: "年终与股票归属分开看" },
+      { label: "附带条件", value: "股票有归属年限" },
+    ],
+    conditions: ["股票归属要问清", "年终不一定是保底"],
+    negotiate: ["总包拆开谈，不只看月薪", "问清股票归属节奏"],
+    employment: "直招",
+    recruit: "校招",
+    tags: ["大模型", "算法", "校招"],
+    reasons: ["你的检索与评测经验能迁移到模型评测", "PyTorch 与误差分析能力对口"],
+    gaps: ["缺少顶会论文或大规模训练经验"],
+    duties: ["参与大模型训练、微调与评测", "搭建评测集与误差分析", "跟进前沿方法并复现实验"],
+    rest: "双休，训练任务紧时会加班。",
+    atmosphere: "研究氛围重，论文与工程并重。",
+    insider: "可问实验室合作过的研究员组内做训练还是应用。",
+    channel: "阿里云校招官网 · 大模型算法方向。",
+    channelOk: true,
+    risk: "低",
+    riskText: "校招官网直招，岗位与合同主体一致。",
+    extra: "接受优秀应届，面试会深挖项目与实验细节。",
+    recommend: true,
+  },
+  {
+    id: "kuaishou-ai",
+    title: "AI 应用开发工程师",
+    aliases: ["大模型应用", "AI 工程"],
+    company: "快手",
+    size: "万人以上",
+    commute: "北京海淀，地铁约 35 分钟",
+    family: "北京，同城",
+    salary: "22–32k · 15薪",
+    parts: [
+      { label: "底薪", value: "固定月薪为主" },
+      { label: "绩效", value: "季度绩效影响奖金" },
+      { label: "奖金", value: "年终约 2–3 个月" },
+      { label: "附带条件", value: "试用期全薪" },
+    ],
+    conditions: ["年终按绩效发放"],
+    negotiate: ["用项目完整度谈职级"],
+    employment: "直招",
+    recruit: "校招",
+    tags: ["大模型", "应用", "全栈"],
+    reasons: ["你会前端和后端，能独立把 AI 功能做到上线", "职途项目能证明端到端交付"],
+    gaps: ["缺少高并发场景经验"],
+    duties: ["做 AI 功能的前后端落地", "接入模型服务并处理流式输出", "优化交互与稳定性"],
+    rest: "双休，版本周会到晚上。",
+    atmosphere: "产品迭代快，重体验。",
+    insider: "可问在职学长组内做的是 C 端还是内部工具。",
+    channel: "快手校招官网 · 北京 · AI 应用方向。",
+    channelOk: true,
+    risk: "低",
+    riskText: "校招官网直招。",
+    extra: "接受应届，面试会看作品链接。",
+    recommend: true,
+  },
+  {
+    id: "jd-algo",
+    title: "算法工程师（大模型方向）",
+    aliases: ["大模型算法", "搜索算法"],
+    company: "京东",
+    size: "万人以上",
+    commute: "北京亦庄，地铁约 45 分钟",
+    family: "北京，同城",
+    salary: "20–30k · 15薪",
+    parts: [
+      { label: "底薪", value: "固定月薪" },
+      { label: "绩效", value: "绩效影响年终" },
+      { label: "奖金", value: "年终约 2–3 个月" },
+      { label: "附带条件", value: "试用期比例按合同" },
+    ],
+    conditions: ["年终按绩效"],
+    negotiate: ["先谈职级再谈数字"],
+    employment: "直招",
+    recruit: "校招",
+    tags: ["大模型", "算法", "检索"],
+    reasons: ["检索与排序经验和岗位方向匹配", "你有评测集与误差分析经验"],
+    gaps: ["缺少电商场景业务理解"],
+    duties: ["做搜索与推荐相关算法", "参与大模型在业务中的落地", "搭建离线评测与线上实验"],
+    rest: "双休，大促前会忙。",
+    atmosphere: "业务导向，重实验与指标。",
+    insider: "可问在职学长组内做搜索还是推荐。",
+    channel: "京东校招官网 · 北京 · 算法方向。",
+    channelOk: true,
+    risk: "低",
+    riskText: "校招官网直招。",
+    extra: "接受应届，面试会问检索与评测。",
+    recommend: true,
+  },
 ];
 
 export const applicationsSeed: Application[] = [
@@ -980,8 +1124,22 @@ export const interviewQuestions: InterviewQuestion[] = [
   },
 ];
 
+let collectedJobs: Job[] = [];
+
+export function registerCollectedJobs(list: Job[]) {
+  collectedJobs = list;
+}
+
+export function collectedJobList() {
+  return collectedJobs;
+}
+
+export function allJobs() {
+  return [...collectedJobs, ...jobs];
+}
+
 export function jobById(id: string) {
-  return jobs.find((job) => job.id === id);
+  return jobs.find((job) => job.id === id) ?? collectedJobs.find((job) => job.id === id);
 }
 
 export function matchScore(job: Job) {

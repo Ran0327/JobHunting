@@ -1,4 +1,5 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import datetime
 
 
 @dataclass(slots=True)
@@ -35,3 +36,10 @@ class JobEntity:
     extra: str
     recommend: bool
     parts: list[JobPartEntity]
+    source: str = "manual"
+    external_id: str = ""
+    source_url: str = ""
+    jd: str = ""
+    raw_json: dict = field(default_factory=dict)
+    first_seen_at: datetime | None = None
+    last_seen_at: datetime | None = None

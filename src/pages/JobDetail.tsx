@@ -1,19 +1,21 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, Banknote, Briefcase, Car, ExternalLink, House, MessagesSquare, Send, Sparkles, Star, UserRound } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Banknote, Briefcase, Building2, Car, ExternalLink, House, MapPin, MessagesSquare, Send, Sparkles, Star, UserRound } from "lucide-react";
 import { ApplyPickDialog } from "../components/ApplyPickDialog";
 import { Highlight, RichText } from "../components/RichText";
 import { jobFacts } from "../catalog";
-import { jobById, matchScore, type Job } from "../data";
-import { jobPostings } from "../postings";
+import { matchScore, type Job } from "../data";
+import { jobPostings, type JobPostingBlock } from "../postings";
 import { useApplications } from "../applications";
 import { useFavorites } from "../favorites";
 import { useResumes } from "../resumes";
 import { useApp } from "../store";
+import { useJobSource } from "../jobSource";
 
 export function JobDetail() {
   const { id = "" } = useParams();
-  const job = jobById(id);
+  const { byId } = useJobSource();
+  const job = byId(id);
   const navigate = useNavigate();
   const { profile, notify, deepJobs, agreeDeep } = useApp();
   const { createResume } = useResumes();
@@ -100,9 +102,22 @@ export function JobDetail() {
         </div>
         <aside className="stack">
           <article className="card glass-read">
-            <h3 className="with-icon"><Car size={15} /> 通勤和家庭</h3>
-            <div className="mt fact-row"><Car size={14} /> <RichText text={job.commute} /></div>
-            <div className="mt fact-row"><House size={14} /> <RichText text={job.family} /></div>
+            <h3 className="with-icon"><Car size={15} /> 通勤与岗位信息</h3>
+            {job.commute ? <div className="mt fact-row"><MapPin size={14} /> <RichText text={job.commute} /></div> : null}
+            {job.experience || job.degree ? (
+              <div className="mt fact-row"><Briefcase size={14} /> {[job.experience, job.degree].filter(Boolean).join(" · ")}</div>
+            ) : null}
+            {job.size || job.industry ? (
+              <div className="mt fact-row"><Building2 size={14} /> {[job.size, job.industry].filter(Boolean).join(" · ")}</div>
+            ) : null}
+            {job.bossName ? (
+              <div className="mt fact-row"><UserRound size={14} /> {job.bossName}{job.bossTitle ? ` · ${job.bossTitle}` : ""}</div>
+            ) : null}
+            {job.family ? <div className="mt fact-row"><House size={14} /> <RichText text={job.family} /></div> : null}
+            {job.welfare?.length ? (
+              <div className="tags mt">{job.welfare.slice(0, 8).map((item) => <span key={item} className="badge tone-slate">{item}</span>)}</div>
+            ) : null}
+            {job.lastSeenAt ? <p className="hint mt">采集时间：{new Date(job.lastSeenAt).toLocaleDateString("zh-CN")}</p> : null}
           </article>
           <article className="card glass-read">
             <h3 className="with-icon"><ExternalLink size={15} /> 投递入口</h3>
@@ -165,18 +180,43 @@ export function JobDetail() {
   );
 }
 
-function JobPosting({ job }: { job: Job }) {
-  const blocks = jobPostings[job.id];
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const [expanded, setExpanded] = useState(false);
-  const [overflow, setOverflow] = useState(false);
-  const facts = jobFacts(job);
+const JD_HEADING = /(职位描述|岗位职责|工作职责|职责描述|任职要求|岗位要求|职位要求|招聘要求|岗位说明|福利待遇|薪资待遇|工作地点|职位亮点)/;
 
-  useLayoutEffect(() => {
-    const node = bodyRef.current;
-    setExpanded(false);
-    setOverflow(Boolean(node && node.scrollHeight > 248));
-  }, [job.id]);
+function parseJdBlocks(lines: string[]): JobPostingBlock[] {
+  const blocks: JobPostingBlock[] = [];
+  let current: JobPostingBlock | null = null;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) continue;
+    const cleaned = line.replace(/[:：]\s*$/, "");
+    const isHeading = cleaned.length <= 18 && JD_HEADING.test(cleaned) && !/[。；;]/.test(cleaned);
+    if (isHeading) {
+      current = { title: cleaned, lines: [] };
+      blocks.push(current);
+    } else {
+      if (!current) {
+        current = { title: "职位描述", lines: [] };
+        blocks.push(current);
+      }
+      current.lines.push(line);
+    }
+  }
+  return blocks.filter((block) => block.lines.length);
+}
+
+function JobPosting({ job }: { job: Job }) {
+  const jdLines = (job.jd ?? "")
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const staticBlocks = jobPostings[job.id];
+  const blocks = jdLines.length
+    ? parseJdBlocks(jdLines)
+    : staticBlocks?.length
+      ? staticBlocks
+      : undefined;
+  const facts = jobFacts(job);
 
   return (
     <article className="card glass-read">
@@ -185,23 +225,16 @@ function JobPosting({ job }: { job: Job }) {
         <span className="posting-tag">招聘原文</span>
       </div>
       {blocks?.length ? (
-        <>
-          <div ref={bodyRef} className={`posting-body${overflow && !expanded ? " is-clamped" : ""}`}>
-            {blocks.map((block) => (
-              <section key={block.title}>
-                <h4>{block.title}</h4>
-                <ol>
-                  {block.lines.map((line) => <li key={line}><Highlight text={line} /></li>)}
-                </ol>
-              </section>
-            ))}
-          </div>
-          {overflow ? (
-            <button className="posting-more" type="button" onClick={() => setExpanded((value) => !value)}>
-              {expanded ? "收起" : "展开全部"}
-            </button>
-          ) : null}
-        </>
+        <div className="posting-body">
+          {blocks.map((block) => (
+            <section key={block.title}>
+              <h4>{block.title}</h4>
+              <div className="posting-lines">
+                {block.lines.map((line, index) => <p key={`${block.title}-${index}`}><Highlight text={line} /></p>)}
+              </div>
+            </section>
+          ))}
+        </div>
       ) : (
         <div className="posting-empty">
           <p>暂时无法获取该职位的原始招聘描述</p>

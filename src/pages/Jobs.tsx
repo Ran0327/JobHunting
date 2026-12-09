@@ -4,11 +4,13 @@ import { ApplyPickDialog } from "../components/ApplyPickDialog";
 import { JobCard } from "../components/JobCard";
 import { browseJobs, emptyJobFilters, JobFilterBar, type JobFilters } from "../components/JobFilterBar";
 import { jobFacts } from "../catalog";
-import { jobs, type Job } from "../data";
+import { allJobs, type Job } from "../data";
 import { useApplications } from "../applications";
+import { useJobSource } from "../jobSource";
 
 export function Jobs() {
   const { applications } = useApplications();
+  const { collected, error, collect, todayNew } = useJobSource();
   const [params] = useSearchParams();
   const [segment, setSegment] = useState<"岗位" | "投递记录">("岗位");
   const [filters, setFilters] = useState<JobFilters>({ ...emptyJobFilters, q: params.get("q") ?? "" });
@@ -16,6 +18,8 @@ export function Jobs() {
   const [sub, setSub] = useState("全部");
   const [leaf, setLeaf] = useState("全部");
   const [picking, setPicking] = useState<Job | null>(null);
+  const [collecting, setCollecting] = useState(false);
+  const [notice, setNotice] = useState("");
   const applied = new Set(applications.map((item) => item.jobId));
 
   useEffect(() => {
@@ -24,11 +28,11 @@ export function Jobs() {
   }, [params]);
 
   const list = useMemo(() => {
-    return browseJobs(jobs, { group, sub, leaf }, filters).filter((job) => {
+    return browseJobs(allJobs(), { group, sub, leaf }, filters).filter((job) => {
       if (segment === "投递记录" && !applied.has(job.id)) return false;
       return true;
     });
-  }, [group, sub, leaf, segment, applied, filters]);
+  }, [group, sub, leaf, segment, applied, filters, collected]);
 
   function goApply(job: Job) {
     if (applications.some((item) => item.jobId === job.id)) {
@@ -36,6 +40,20 @@ export function Jobs() {
       return;
     }
     setPicking(job);
+  }
+
+  async function handleCollect() {
+    setCollecting(true);
+    setNotice("");
+    try {
+      const direction = leaf !== "全部" ? leaf : sub !== "全部" ? sub : group !== "全部" ? group : "";
+      const { keywords } = await collect({ query: filters.q, direction, city: "北京" });
+      setNotice(`已按「${keywords.join("、")}」打开 BOSS 采集页，抓取完成后列表会自动刷新`);
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : "采集失败，请确认后端已启动");
+    } finally {
+      setCollecting(false);
+    }
   }
 
   return (
@@ -61,8 +79,16 @@ export function Jobs() {
       <section className="stack">
         <div className="section-title">
           <h2>{leaf !== "全部" ? leaf : sub !== "全部" ? sub : group !== "全部" ? group : "全部岗位"}</h2>
-          <span className="hint">{list.length} 个岗位</span>
+          <div className="text-row">
+            {todayNew > 0 ? <span className="hint">今日新增 {todayNew}</span> : null}
+            <span className="hint">{list.length} 个岗位</span>
+            <button className="btn btn-primary" type="button" disabled={collecting} onClick={() => { void handleCollect(); }}>
+              {collecting ? "分析中…" : "采集岗位"}
+            </button>
+          </div>
         </div>
+        {notice ? <p className="hint">{notice}</p> : null}
+        {error ? <p className="hint">采集数据加载失败：{error}</p> : null}
         <div className="job-list">
           {list.length === 0 ? (
             <article className="card glass-read">

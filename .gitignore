@@ -39,6 +39,11 @@ pnpm-debug.log*
 .npm-cache/
 *.local
 
+# local artifacts (压缩包、演示文稿、临时地址记录)
+*.zip
+docs/*.pptx
+docs/*.txt
+
 # certificates / keys
 *.pem
 *.key

@@ -29,6 +29,7 @@ class Application(Base):
         ),
         Index("ix_applications_user_stage_position", "user_id", "stage", "position"),
         Index("ix_applications_user_updated", "user_id", "updated_at"),
+        Index("ix_applications_user_applied_at", "user_id", "applied_at"),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -52,6 +53,7 @@ class Application(Base):
     resume_name_snapshot: Mapped[str | None] = mapped_column(String(120))
     draft_label_snapshot: Mapped[str | None] = mapped_column(String(80))
     file_name_snapshot: Mapped[str | None] = mapped_column(String(255))
+    applied_at: Mapped[date | None] = mapped_column(Date)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

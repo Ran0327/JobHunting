@@ -57,7 +57,7 @@ class OpenAICompatibleProvider:
                         if not choices:
                             continue
                         delta = choices[0].get("delta") or {}
-                        content = delta.get("content") or delta.get("reasoning_content")
+                        content = delta.get("content")
                         if content:
                             yield content
         except AppError:

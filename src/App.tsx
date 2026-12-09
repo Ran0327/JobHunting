@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, RequireAuth } from "./auth";
 import { Shell } from "./components/Shell";
 import { FavoritesProvider } from "./favorites";
@@ -6,6 +6,8 @@ import { ApplicationsProvider } from "./applications";
 import { ResumesProvider } from "./resumes";
 import { CommunityProvider } from "./communityStore";
 import { ProfileSync } from "./profileSync";
+import { TodosProvider } from "./todos";
+import { JobSourceProvider } from "./jobSource";
 import { Login } from "./pages/Login";
 import { Assistant } from "./pages/Assistant";
 import { Community } from "./pages/Community";
@@ -15,6 +17,7 @@ import { Mine } from "./pages/Mine";
 import { Interview } from "./pages/Interview";
 import { JobDetail } from "./pages/JobDetail";
 import { Jobs } from "./pages/Jobs";
+import { BrowserCollect } from "./pages/BrowserCollect";
 import { ProfilePage } from "./pages/Profile";
 import { Progress } from "./pages/Progress";
 import { Resumes } from "./pages/Resumes";
@@ -29,7 +32,9 @@ export function App() {
           <ApplicationsProvider>
             <ResumesProvider>
               <CommunityProvider>
-                <BrowserRouter>
+                <TodosProvider>
+                  <JobSourceProvider>
+                  <HashRouter>
             <Routes>
               <Route path="login" element={<Login />} />
               <Route
@@ -42,6 +47,7 @@ export function App() {
                 <Route index element={<Dashboard />} />
                 <Route path="jobs" element={<Jobs />} />
                 <Route path="jobs/:id" element={<JobDetail />} />
+                <Route path="browser" element={<BrowserCollect />} />
                 <Route path="resumes" element={<Resumes />} />
                 <Route path="assistant" element={<Assistant />} />
                 <Route path="interview" element={<Interview />} />
@@ -55,7 +61,9 @@ export function App() {
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Route>
             </Routes>
-                </BrowserRouter>
+                  </HashRouter>
+                  </JobSourceProvider>
+                </TodosProvider>
               </CommunityProvider>
             </ResumesProvider>
           </ApplicationsProvider>

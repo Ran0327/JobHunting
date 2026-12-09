@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID, uuid4
 
 import pytest
@@ -240,6 +240,7 @@ async def test_create_application_saves_resume_snapshot() -> None:
     assert view.application.position == 0
     assert view.application.resume_name_snapshot == "前端岗"
     assert view.application.draft_label_snapshot == "版本一"
+    assert view.application.applied_at == date.today()
     assert uow.commits == 1
 
 

@@ -51,6 +51,7 @@ class MeOut(BaseModel):
     user: UserOut
     profile: ProfileOut
     preferences: PreferencesOut
+    token: str | None = None
 
     @classmethod
     def from_entities(
@@ -58,9 +59,11 @@ class MeOut(BaseModel):
         user: UserEntity,
         profile: ProfileEntity,
         preferences: PreferencesEntity,
+        token: str | None = None,
     ) -> "MeOut":
         return cls(
             user=UserOut.from_entity(user, profile),
             profile=ProfileOut.from_entity(profile),
             preferences=PreferencesOut.from_entity(preferences),
+            token=token,
         )

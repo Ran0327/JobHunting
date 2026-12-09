@@ -65,9 +65,11 @@ services:
       - path: .env
         required: false
     ports:
-      - "8000:8000"
+      - "127.0.0.1:18000:8000"
     volumes:
       - uploads:/data/uploads
+      - /var/run/docker.sock:/var/run/docker.sock
+    user: root
     depends_on:
       db:
         condition: service_healthy

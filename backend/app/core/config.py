@@ -25,9 +25,11 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
 
     cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
+    cors_origin_regex: str = ""
 
     session_cookie_name: str = "jh_session"
     session_cookie_secure: bool = False
+    session_cookie_samesite: Literal["lax", "strict", "none"] = "lax"
     session_ttl_seconds: int = 7 * 24 * 60 * 60
     session_absolute_ttl_seconds: int = 30 * 24 * 60 * 60
 
@@ -41,6 +43,8 @@ class Settings(BaseSettings):
     llm_model: str = "gpt-4o-mini"
     llm_timeout_seconds: float = 60
     llm_max_tokens: int = 1024
+
+    ingest_token: str = "dev-ingest-token"
 
     log_level: str = "INFO"
 

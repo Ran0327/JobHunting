@@ -30,6 +30,7 @@ async def register(
         result.account.user,
         result.account.profile,
         result.account.preferences,
+        result.token,
     )
 
 
@@ -50,6 +51,7 @@ async def login(
         result.account.user,
         result.account.profile,
         result.account.preferences,
+        result.token,
     )
 
 

@@ -17,8 +17,17 @@ async def get_uow() -> AsyncIterator[UnitOfWork]:
         yield uow
 
 
+def _extract_token(request: Request) -> str | None:
+    authorization = request.headers.get("Authorization", "")
+    if authorization.startswith("Bearer "):
+        token = authorization[7:].strip()
+        if token:
+            return token
+    return request.cookies.get(settings.session_cookie_name)
+
+
 def get_session_token(request: Request) -> str:
-    token = request.cookies.get(settings.session_cookie_name)
+    token = _extract_token(request)
     if not token:
         raise UnauthorizedError("请先登录")
     return token
@@ -35,7 +44,7 @@ async def get_optional_current_user(
     request: Request,
     uow: UnitOfWork = Depends(get_uow),
 ) -> UserEntity | None:
-    token = request.cookies.get(settings.session_cookie_name)
+    token = _extract_token(request)
     if not token:
         return None
     try:
@@ -45,9 +54,9 @@ async def get_optional_current_user(
 
 
 async def get_current_user_id(request: Request) -> UUID:
-    token = request.cookies.get(settings.session_cookie_name)
+    token = _extract_token(request)
     if not token:
-        raise UnauthorizedError("????")
+        raise UnauthorizedError("请先登录")
     async with UnitOfWork() as uow:
         user = await AuthServiceA(uow).get_current_user(token)
         return user.id
