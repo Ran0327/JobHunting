@@ -123,6 +123,7 @@ class ApplicationServiceA:
             resume_name_snapshot=resume.name if resume else None,
             draft_label_snapshot=draft.label if draft else None,
             file_name_snapshot=file_name,
+            applied_at=date.today(),
         )
         created = await self.uow.applications.create(application)
         await self.uow.commit()

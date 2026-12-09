@@ -94,6 +94,7 @@ class ApplicationRepository:
             resume_name_snapshot=application.resume_name_snapshot,
             draft_label_snapshot=application.draft_label_snapshot,
             file_name_snapshot=application.file_name_snapshot,
+            applied_at=application.applied_at,
         )
         self.session.add(row)
         await self.session.flush()
@@ -136,6 +137,17 @@ class ApplicationRepository:
         )
         return {stage: int(count) for stage, count in rows}
 
+    async def count_applied_on(self, user_id: UUID, applied_on: date) -> int:
+        value = await self.session.scalar(
+            select(func.count())
+            .select_from(Application)
+            .where(
+                Application.user_id == user_id,
+                Application.applied_at == applied_on,
+            )
+        )
+        return int(value or 0)
+
     @staticmethod
     def _to_entity(row: Application) -> ApplicationEntity:
         return ApplicationEntity(
@@ -156,6 +168,7 @@ class ApplicationRepository:
             resume_name_snapshot=row.resume_name_snapshot,
             draft_label_snapshot=row.draft_label_snapshot,
             file_name_snapshot=row.file_name_snapshot,
+            applied_at=row.applied_at,
             created_at=row.created_at,
             updated_at=row.updated_at,
         )

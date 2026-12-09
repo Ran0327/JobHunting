@@ -146,6 +146,7 @@ class ApplicationOut(BaseModel):
     resumeName: str | None
     draftLabel: str | None
     fileName: str | None
+    appliedAt: dt.date | None
     createdAt: dt.datetime | None
     updatedAt: dt.datetime | None
     rounds: list[RoundOut]
@@ -171,6 +172,7 @@ class ApplicationOut(BaseModel):
             resumeName=app.resume_name_snapshot,
             draftLabel=app.draft_label_snapshot,
             fileName=app.file_name_snapshot,
+            appliedAt=app.applied_at,
             createdAt=app.created_at,
             updatedAt=app.updated_at,
             rounds=[RoundOut.from_entity(item) for item in view.rounds],
