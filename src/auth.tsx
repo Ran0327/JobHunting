@@ -1,7 +1,23 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { api, ApiError } from "./api/client";
+import { api, ApiError, AUTH_TOKEN_KEY } from "./api/client";
 import type { MeResponse } from "./api/types";
+
+function saveToken(token?: string | null) {
+  try {
+    if (token) localStorage.setItem(AUTH_TOKEN_KEY, token);
+  } catch {
+    // 本地存储不可用时退回 Cookie 会话。
+  }
+}
+
+function clearToken() {
+  try {
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+  } catch {
+    // 忽略。
+  }
+}
 
 type AuthContextValue = {
   user: MeResponse["user"] | null;
@@ -29,7 +45,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setError("");
     } catch (err) {
       setAccount(null);
-      if (err instanceof ApiError && err.status !== 401) {
+      if (err instanceof ApiError && err.status === 401) {
+        clearToken();
+      } else if (err instanceof ApiError) {
         setError(err.message);
       }
     } finally {
@@ -43,6 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (email: string, password: string) => {
     const next = await api.post<MeResponse>("/auth/login", { email, password });
+    saveToken(next.token);
     setAccount(next);
     setError("");
     setLoading(false);
@@ -50,6 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(async (email: string, password: string, name: string) => {
     const next = await api.post<MeResponse>("/auth/register", { email, password, name });
+    saveToken(next.token);
     setAccount(next);
     setError("");
     setLoading(false);
@@ -59,6 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await api.post("/auth/logout");
     } finally {
+      clearToken();
       setAccount(null);
       setError("");
     }

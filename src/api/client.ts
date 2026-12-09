@@ -20,6 +20,17 @@ export class ApiError extends Error {
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) || "/api/v1";
 
+export const AUTH_TOKEN_KEY = "tujian-auth-token";
+
+function authHeaders(): Record<string, string> {
+  try {
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
+  }
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   let response: Response;
   try {
@@ -28,6 +39,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       credentials: "include",
       headers: {
         ...(init.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
+        ...authHeaders(),
         ...(init.headers || {}),
       },
     });
